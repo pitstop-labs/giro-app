@@ -38,7 +38,9 @@ O root `package.json` declara:
 | Script | Equivalente por workspace |
 |---|---|
 | `build:contracts` | `npm run build` (@base/contracts) |
-| `dev:mobile` / `dev:api` | `npm start` / `npm run dev` |
+| `dev:mobile` | `npm start` (@base/mobile) |
+| `prepare:api` | start/wait for Docker services and apply API migrations |
+| `dev:api` | `prepare:api` + contracts build + API dev server |
 | `build:api` | `npm run build` (@base/api) |
 | `lint:mobile` / `lint:api` | `npm run lint` |
 | `typecheck:mobile` / `typecheck:api` | `npm run typecheck` / `type-check` |
