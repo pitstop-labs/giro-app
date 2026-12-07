@@ -33,6 +33,7 @@ export function Sheet({
 
   const dismiss = () => {
     'worklet';
+    // eslint-disable-next-line react-hooks/immutability -- Reanimated shared value mutation in a worklet.
     translateY.value = withTiming(600, { duration: 200 }, (finished) => {
       if (finished) {
         runOnJS(onClose)();
@@ -43,9 +44,11 @@ export function Sheet({
   const panGesture = Gesture.Pan()
     .enabled(enablePanDownToClose)
     .onStart(() => {
+      // eslint-disable-next-line react-hooks/immutability -- Reanimated shared value mutation in a worklet.
       startY.value = translateY.value;
     })
     .onUpdate((event) => {
+      // eslint-disable-next-line react-hooks/immutability -- Reanimated shared value mutation in a worklet.
       translateY.value = Math.max(0, startY.value + event.translationY);
     })
     .onEnd((event) => {
@@ -55,6 +58,7 @@ export function Sheet({
       ) {
         dismiss();
       } else {
+        // eslint-disable-next-line react-hooks/immutability -- Reanimated shared value mutation in a worklet.
         translateY.value = withTiming(0, { duration: 150 });
       }
     });

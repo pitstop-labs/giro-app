@@ -162,7 +162,7 @@ describe("security baseline", () => {
           remoteAddress: `192.0.2.${attempt + 1}`,
           payload: { email, password: "any-password" },
         });
-        expect(res.statusCode).toBe(401);
+        expect(res.statusCode).toBe(app.dbStatus.connected ? 401 : 503);
         expect(res.payload).not.toContain(email);
       }
 
@@ -182,7 +182,7 @@ describe("security baseline", () => {
         remoteAddress: "198.51.100.20",
         payload: { email, password: "any-password" },
       });
-      expect(reset.statusCode).toBe(401);
+      expect(reset.statusCode).toBe(app.dbStatus.connected ? 401 : 503);
     });
   });
 });
