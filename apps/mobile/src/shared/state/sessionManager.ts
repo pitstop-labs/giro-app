@@ -49,7 +49,8 @@ export const sessionManager = {
 
   async setTokens(tokens: AuthTokens): Promise<void> {
     store.set(sessionAtom, tokens.accessToken);
-    await refreshTokenStorage.save(tokens.refreshToken);
+    if (tokens.refreshToken) await refreshTokenStorage.save(tokens.refreshToken);
+    else await refreshTokenStorage.remove();
   },
 
   refreshAccessToken(): Promise<string | null> {
