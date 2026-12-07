@@ -24,7 +24,7 @@ model User {
 model Session {
   id             String   @id @default(uuid())
   userId         String   @map("user_id")
-  refreshToken   String   @map("refresh_token")
+  refreshTokenHash String   @map("refresh_token_hash")
   refreshFamily  String   @map("refresh_family")
   expiresAt      DateTime @map("expires_at")
   revokedAt      DateTime? @map("revoked_at")
@@ -33,7 +33,7 @@ model Session {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])
-  @@index([refreshToken])
+  @@index([refreshTokenHash])
   @@index([refreshFamily])
   @@map("sessions")
 }

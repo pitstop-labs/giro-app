@@ -18,7 +18,7 @@ sequenceDiagram
     HK->>SV: login(credenciais)
     SV->>API: POST /api/v1/auth/login
     API->>BK: request
-    BK-->>API: {accessToken, refreshToken, user}
+    BK-->>API: web {accessToken,user} | native {accessToken,refreshToken,user}
     API-->>SV: AuthTokens
     SV-->>HK: AuthTokens
     HK->>ST: setTokens(tokens)

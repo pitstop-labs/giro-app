@@ -25,9 +25,8 @@ export async function initRateLimit(app: FastifyInstance) {
       "x-ratelimit-remaining": true,
       "x-ratelimit-reset": true,
     },
-    errorResponseBuilder: () => ({
-      error: "TOO_MANY_REQUESTS",
-      message: "Too many requests, please try again later",
+    errorResponseBuilder: () => Object.assign(new Error("Too many requests, please try again later"), {
+      statusCode: 429,
     }),
   });
 }

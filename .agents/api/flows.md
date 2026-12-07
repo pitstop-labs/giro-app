@@ -15,10 +15,12 @@
   - Precedência no servidor: **cookie primeiro**, body como fallback.
 - **Rotação**: a cada refresh, o refresh token antigo é revogado e um novo é emitido (mesma
   família).
+- **Persistência**: o banco armazena apenas SHA-256 do refresh token; o token em claro existe
+  somente no transporte da sessão.
 - **Detecção de reuse**: se um refresh token já revogado é usado novamente, **toda a família** é
   revogada.
-- **Login/refresh retornam `{ accessToken, refreshToken, user }` no body** (o cookie continua sendo
-  setado para o web).
+- **Login/refresh web**: body contém `{ accessToken, user }`; o refresh token só vai no cookie
+  HttpOnly. **Native sem `Origin`** continua recebendo `{ accessToken, refreshToken, user }`.
 
 ## 1. Login
 
@@ -34,11 +36,15 @@ sequenceDiagram
     R->>SV: login(credenciais)
     SV->>REP: findUserWithPassword(email)
     REP-->>SV: user (password hash)
-    SV->>SV: argon2.verify(password)
+    SV->>SV: argon2.verify(password ou hash fictício)
     SV->>REP: createSession(userId, refreshFamily)
     REP-->>SV: refreshToken (uuid)
     SV-->>R: { accessToken, refreshToken, user }
-    R-->>C: 200 + cookie refresh_token + body { accessToken, refreshToken, user }
+    alt browser (Origin presente)
+        R-->>C: 200 + cookie + body { accessToken, user }
+    else native (sem Origin)
+        R-->>C: 200 + cookie + body { accessToken, refreshToken, user }
+    end
 ```
 
 ## 2. Refresh híbrido (cookie OU body) com detecção de reuse
@@ -64,9 +70,13 @@ sequenceDiagram
         SV-->>R: UnauthorizedError
         R-->>C: 401
     else token válido
-        SV->>REP: revokeSession(token) + createSession(nova)
+        SV->>REP: transação: consumir sessão + criar hash nova
         SV-->>R: { accessToken, novo refreshToken }
-        R-->>C: 200 + novo cookie + body
+    alt browser (Origin presente)
+        R-->>C: 200 + novo cookie + body sem refreshToken
+    else native (sem Origin)
+        R-->>C: 200 + novo cookie + body com refreshToken
+    end
     end
 ```
 
@@ -95,9 +105,13 @@ flowchart LR
     H --> OK[201 userResponse]
 
     B[PUT /api/v1/users/change-password<br/>authGuard] --> P[argon2.verify atual<br/>+ hash nova]
-    P --> U[updateUserPassword]
+    P --> U[Transação: updateUserPassword<br/>+ revogar refresh sessions]
     U --> NO[204]
 ```
+
+Senhas novas usam mínimo de 15 e máximo de 128 caracteres. Login aceita senhas legadas menores,
+com limite de entrada de 128. Tentativas de login são limitadas por IP e por e-mail normalizado;
+o identificador é armazenado como SHA-256 e a janela/quantidade são configuráveis.
 
 ## Convenções
 

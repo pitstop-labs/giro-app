@@ -27,7 +27,8 @@
 
 ## Autenticação / tokens
 
-- ❌ Persistir ou logar o refresh token fora do cookie httpOnly.
+- ❌ Persistir refresh tokens em claro; PostgreSQL guarda somente SHA-256 e o transporte usa
+  cookie httpOnly no web ou body no native.
 - ❌ Não aplicar `authGuard` em rotas que exijam autenticação.
 - ❌ Ignorar detecção de reuse (revogação da família) ao implementar refresh.
 

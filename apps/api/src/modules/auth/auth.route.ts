@@ -1,4 +1,5 @@
 import type { FastifyInstance } from "fastify";
+import { createHash } from "node:crypto";
 import type { ZodTypeProvider } from "@fastify/type-provider-zod";
 import {
   loginInputSchema,
@@ -14,8 +15,20 @@ import {
   logoutHandler,
 } from "./auth.controller.js";
 import { authGuard } from "./auth.guard.js";
+import type { LoginInput } from "./auth.schema.js";
+import { getEnv } from "../../config/env.js";
 
 export async function initAuthRoutes(app: FastifyInstance) {
+  const env = getEnv();
+  const limitByIdentifier = app.createRateLimit({
+    max: env.AUTH_LOGIN_IDENTIFIER_MAX,
+    timeWindow: env.AUTH_LOGIN_IDENTIFIER_WINDOW_MS,
+    keyGenerator: (request) => {
+      const { email } = request.body as LoginInput;
+      return `auth-login:${createHash("sha256").update(email.toLowerCase().trim()).digest("hex")}`;
+    },
+  });
+
   app.withTypeProvider<ZodTypeProvider>().route({
     method: "POST",
     url: "/auth/login",
@@ -26,6 +39,17 @@ export async function initAuthRoutes(app: FastifyInstance) {
       response: {
         200: loginResponseSchema,
       },
+    },
+    preHandler: async (request) => {
+      try {
+        const result = await limitByIdentifier(request);
+        if ("isExceeded" in result && result.isExceeded) {
+          throw Object.assign(new Error("Too many requests, please try again later"), { statusCode: 429 });
+        }
+      } catch (error) {
+        if ((error as { statusCode?: number }).statusCode === 429) throw error;
+        throw Object.assign(new Error("Authentication temporarily unavailable"), { statusCode: 503 });
+      }
     },
     handler: loginHandler,
   });

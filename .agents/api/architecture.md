@@ -74,10 +74,10 @@ compartilhados). `src/shared` não importa de módulos.
   usado pelo rate-limit em produção (teste usa store em memória).
 - **JWT** (`@fastify/jwt`) com `JWT_ACCESS_SECRET`; access token no header `Authorization` (15m).
 - **Refresh token** — transporte híbrido: cookie httpOnly (`refresh_token`) **ou** body
-  `{ refreshToken }`; rotação a cada refresh, detecção de reuse (revoga a família). Ver
-  `flows.md`.
+  `{ refreshToken }`; o PostgreSQL armazena somente o hash SHA-256. Rotação transacional e
+  detecção de reuse (revoga a família). Ver `flows.md`.
 - **Erros** — `src/shared/errors/error-handler.ts` expõe a classe `ErrorHandler` (mapeamento
-  central AppError/validação/429/401/500 → `{ code, message }`), ligada pelo plugin
+  central AppError/validação/429/401/503/500 → `{ code, message }`), ligada pelo plugin
   `error-handler.ts` via `setErrorHandler`/`setNotFoundHandler`.
 - **Swagger/OpenAPI** em `/docs`, `securityScheme` bearerAuth.
 

@@ -6,7 +6,7 @@ function uniqueEmail() {
   return `test-${Date.now()}-${Math.random().toString(36).slice(2, 8)}@example.com`;
 }
 
-async function registerUser(app: FastifyInstance, email: string, password = "StrongPass1!", name = "Test") {
+async function registerUser(app: FastifyInstance, email: string, password = "StrongPassword1!", name = "Test") {
   const res = await app.inject({
     method: "POST",
     url: "/api/v1/users/register",
@@ -50,7 +50,7 @@ describe("POST /api/v1/users/register", () => {
       url: "/api/v1/users/register",
       payload: {
         email: uniqueEmail(),
-        password: "StrongPass1!",
+        password: "StrongPassword1!",
         name: "Test User",
       },
     });
@@ -86,7 +86,7 @@ describe("POST /api/v1/users/register", () => {
       url: "/api/v1/users/register",
       payload: {
         email: inputEmail,
-        password: "StrongPass1!",
+        password: "StrongPassword1!",
         name: "Test",
       },
     });
@@ -102,13 +102,13 @@ describe("POST /api/v1/users/register", () => {
     await app.inject({
       method: "POST",
       url: "/api/v1/users/register",
-      payload: { email: dupEmail, password: "StrongPass1!", name: "First" },
+      payload: { email: dupEmail, password: "StrongPassword1!", name: "First" },
     });
 
     const res = await app.inject({
       method: "POST",
       url: "/api/v1/users/register",
-      payload: { email: dupEmail, password: "StrongPass1!", name: "Second" },
+      payload: { email: dupEmail, password: "StrongPassword1!", name: "Second" },
     });
 
     expect(res.statusCode).toBe(409);
@@ -120,7 +120,7 @@ describe("POST /api/v1/users/register", () => {
     const res = await app.inject({
       method: "POST",
       url: "/api/v1/users/register",
-      payload: { email: "notanemail", password: "StrongPass1!", name: "Test" },
+      payload: { email: "notanemail", password: "StrongPassword1!", name: "Test" },
     });
     expect(res.statusCode).toBe(400);
   });
@@ -134,8 +134,24 @@ describe("POST /api/v1/users/register", () => {
     expect(res.statusCode).toBe(400);
   });
 
-  it("returns 400 when password exceeds 72 chars", async () => {
-    const longPass = "A".repeat(73);
+  it("requires 15 characters for new passwords and accepts at least 64", async () => {
+    const tooShort = await app.inject({
+      method: "POST",
+      url: "/api/v1/users/register",
+      payload: { email: uniqueEmail(), password: "x".repeat(14), name: "Test" },
+    });
+    expect(tooShort.statusCode).toBe(400);
+
+    const longEnough = await app.inject({
+      method: "POST",
+      url: "/api/v1/users/register",
+      payload: { email: uniqueEmail(), password: "x".repeat(64), name: "Test" },
+    });
+    expect(longEnough.statusCode).toBe(201);
+  });
+
+  it("returns 400 when password exceeds 128 chars", async () => {
+    const longPass = "A".repeat(129);
     const res = await app.inject({
       method: "POST",
       url: "/api/v1/users/register",
@@ -148,7 +164,7 @@ describe("POST /api/v1/users/register", () => {
     const res = await app.inject({
       method: "POST",
       url: "/api/v1/users/register",
-      payload: { email: uniqueEmail(), password: "StrongPass1!", name: "" },
+      payload: { email: uniqueEmail(), password: "StrongPassword1!", name: "" },
     });
     expect(res.statusCode).toBe(400);
   });
@@ -182,23 +198,32 @@ describe("PUT /api/v1/users/change-password", () => {
 
   it("changes password successfully and returns 204", async () => {
     const email = uniqueEmail();
-    const password = "StrongPass1!";
+    const password = "StrongPassword1!";
     await registerUser(app, email, password);
 
     const loginRes = await login(app, email, password);
     const { accessToken } = loginRes.json<{ accessToken: string }>();
+    const setCookie = loginRes.headers["set-cookie"];
+    const refreshCookie = (Array.isArray(setCookie) ? setCookie[0] : setCookie)?.split(";")[0];
 
     const res = await app.inject({
       method: "PUT",
       url: "/api/v1/users/change-password",
       headers: { authorization: `Bearer ${accessToken}` },
-      payload: { currentPassword: password, newPassword: "NewStrongPass2!" },
+      payload: { currentPassword: password, newPassword: "NewStrongPassword2!" },
     });
 
     expect(res.statusCode).toBe(204);
 
+    const oldRefresh = await app.inject({
+      method: "POST",
+      url: "/api/v1/auth/refresh",
+      headers: { cookie: refreshCookie },
+    });
+    expect(oldRefresh.statusCode).toBe(401);
+
     // Verify new password works
-    const newLogin = await login(app, email, "NewStrongPass2!");
+    const newLogin = await login(app, email, "NewStrongPassword2!");
     expect(newLogin.statusCode).toBe(200);
 
     // Verify old password no longer works
@@ -210,7 +235,7 @@ describe("PUT /api/v1/users/change-password", () => {
     const res = await app.inject({
       method: "PUT",
       url: "/api/v1/users/change-password",
-      payload: { currentPassword: "OldPass1!", newPassword: "NewPass2!" },
+      payload: { currentPassword: "OldPass1!", newPassword: "NewSecurePassword2!" },
     });
 
     expect(res.statusCode).toBe(401);
@@ -219,7 +244,7 @@ describe("PUT /api/v1/users/change-password", () => {
 
   it("returns 401 when current password is wrong", async () => {
     const email = uniqueEmail();
-    const password = "StrongPass1!";
+    const password = "StrongPassword1!";
     await registerUser(app, email, password);
 
     const loginRes = await login(app, email, password);
@@ -229,7 +254,7 @@ describe("PUT /api/v1/users/change-password", () => {
       method: "PUT",
       url: "/api/v1/users/change-password",
       headers: { authorization: `Bearer ${accessToken}` },
-      payload: { currentPassword: "WrongPass99!", newPassword: "NewPass2!" },
+      payload: { currentPassword: "WrongPass99!", newPassword: "NewSecurePassword2!" },
     });
 
     expect(res.statusCode).toBe(401);
@@ -238,7 +263,7 @@ describe("PUT /api/v1/users/change-password", () => {
 
   it("returns 400 when new password is same as current", async () => {
     const email = uniqueEmail();
-    const password = "StrongPass1!";
+    const password = "StrongPassword1!";
     await registerUser(app, email, password);
 
     const loginRes = await login(app, email, password);
@@ -257,7 +282,7 @@ describe("PUT /api/v1/users/change-password", () => {
 
   it("returns 400 when new password is too short", async () => {
     const email = uniqueEmail();
-    const password = "StrongPass1!";
+    const password = "StrongPassword1!";
     await registerUser(app, email, password);
 
     const loginRes = await login(app, email, password);
@@ -267,15 +292,32 @@ describe("PUT /api/v1/users/change-password", () => {
       method: "PUT",
       url: "/api/v1/users/change-password",
       headers: { authorization: `Bearer ${accessToken}` },
-      payload: { currentPassword: password, newPassword: "short" },
+      payload: { currentPassword: password, newPassword: "x".repeat(14) },
     });
 
     expect(res.statusCode).toBe(400);
   });
 
+  it("accepts a 64-character new password", async () => {
+    const email = uniqueEmail();
+    const password = "StrongPassword1!";
+    await registerUser(app, email, password);
+    const loginRes = await login(app, email, password);
+    const { accessToken } = loginRes.json<{ accessToken: string }>();
+
+    const res = await app.inject({
+      method: "PUT",
+      url: "/api/v1/users/change-password",
+      headers: { authorization: `Bearer ${accessToken}` },
+      payload: { currentPassword: password, newPassword: "x".repeat(64) },
+    });
+
+    expect(res.statusCode).toBe(204);
+  });
+
   it("returns 400 when missing required fields", async () => {
     const email = uniqueEmail();
-    const password = "StrongPass1!";
+    const password = "StrongPassword1!";
     await registerUser(app, email, password);
 
     const loginRes = await login(app, email, password);

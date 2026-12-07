@@ -1,7 +1,7 @@
 import { z } from "zod";
 
-const envSchema = z.object({
-  NODE_ENV: z.enum(["development", "production", "test"]).default("development"),
+export const envSchema = z.object({
+  NODE_ENV: z.enum(["development", "production", "test"]),
   PORT: z.coerce.number().int().positive().default(3000),
   HOST: z.string().default("0.0.0.0"),
 
@@ -12,12 +12,23 @@ const envSchema = z.object({
   JWT_REFRESH_SECRET: z.string().min(32),
   JWT_ACCESS_TTL: z.string().default("15m"),
   JWT_REFRESH_TTL_DAYS: z.coerce.number().int().positive().default(7),
+  AUTH_LOGIN_IDENTIFIER_MAX: z.coerce.number().int().positive().default(5),
+  AUTH_LOGIN_IDENTIFIER_WINDOW_MS: z.coerce.number().int().positive().default(900_000),
 
-  CORS_ORIGIN: z.string().default("http://localhost:5173"),
+  CORS_ORIGIN: z.string().url().default("http://localhost:5173"),
 
   SESSION_CLEANUP_CRON: z.string().default("0 3 * * *"),
 
   LOG_LEVEL: z.enum(["fatal", "error", "warn", "info", "debug", "trace"]).default("info"),
+}).superRefine((env, ctx) => {
+  if (env.NODE_ENV === "production") {
+    if (!env.CORS_ORIGIN.startsWith("https://")) {
+      ctx.addIssue({ code: "custom", path: ["CORS_ORIGIN"], message: "Production origin must use HTTPS" });
+    }
+    if ([env.JWT_ACCESS_SECRET, env.JWT_REFRESH_SECRET].some((secret) => /^(change-me|placeholder|test(?:[-_]|$))/i.test(secret))) {
+      ctx.addIssue({ code: "custom", path: ["JWT_ACCESS_SECRET"], message: "Production secrets must not use placeholders" });
+    }
+  }
 });
 
 export type Env = z.infer<typeof envSchema>;

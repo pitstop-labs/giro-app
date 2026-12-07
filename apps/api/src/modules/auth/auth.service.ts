@@ -7,9 +7,12 @@ import {
   createSession,
   findSessionByRefreshToken,
   revokeSession,
+  revokeSessionIfActive,
   revokeFamily,
 } from "./session.repository.js";
 import type { LoginInput, LoginResponse } from "./auth.schema.js";
+
+const DUMMY_PASSWORD_HASH = "$argon2id$v=19$m=65536,t=3,p=4$QIbu2OrWmFRJc62q/fobrw$IFFf6AfIU8SZ+cipNyht2R4St3QFDsamwlQpDkO3y/c";
 
 export async function login(
   prisma: PrismaClient,
@@ -19,12 +22,8 @@ export async function login(
   const email = input.email.toLowerCase().trim();
   const user = await findUserByEmail(prisma, email);
 
-  if (!user || !user.active) {
-    throw new UnauthorizedError("Invalid credentials", "INVALID_CREDENTIALS");
-  }
-
-  const passwordValid = await argon2.verify(user.password, input.password);
-  if (!passwordValid) {
+  const passwordValid = await argon2.verify(user?.password ?? DUMMY_PASSWORD_HASH, input.password);
+  if (!user || !user.active || !passwordValid) {
     throw new UnauthorizedError("Invalid credentials", "INVALID_CREDENTIALS");
   }
 
@@ -108,20 +107,34 @@ export async function refreshAccessToken(
     throw new UnauthorizedError("Refresh token expired", "REFRESH_TOKEN_EXPIRED");
   }
 
-  await revokeSession(prisma, session.id);
-
   const newRefreshToken = crypto.randomUUID();
   const env = getEnv();
   const expiresAt = new Date(Date.now() + env.JWT_REFRESH_TTL_DAYS * 24 * 60 * 60 * 1000);
 
   const accessToken = jwt.sign({ sub: session.user.id });
 
-  await createSession(prisma, {
-    userId: session.user.id,
-    refreshToken: newRefreshToken,
-    refreshFamily: session.refreshFamily,
-    expiresAt,
+  const rotation = await prisma.$transaction(async (tx) => {
+    const consumed = await revokeSessionIfActive(tx, session.id);
+    if (consumed.count === 0) {
+      await revokeFamily(tx, session.refreshFamily);
+      return false;
+    }
+
+    await createSession(tx, {
+      userId: session.user.id,
+      refreshToken: newRefreshToken,
+      refreshFamily: session.refreshFamily,
+      expiresAt,
+    });
+    return true;
   });
+
+  if (!rotation) {
+    throw new UnauthorizedError(
+      "Token reuse detected — all sessions revoked",
+      "TOKEN_REUSE_DETECTED",
+    );
+  }
 
   return {
     accessToken,

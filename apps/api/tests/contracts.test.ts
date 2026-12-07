@@ -1,0 +1,34 @@
+import { describe, expect, it } from "vitest";
+import {
+  changePasswordInputSchema,
+  loginInputSchema,
+  loginResponseSchema,
+  registerInputSchema,
+} from "@base/contracts";
+
+describe("shared auth contracts", () => {
+  it("allows browser auth responses to omit the cookie-only refresh token", () => {
+    expect(loginResponseSchema.safeParse({
+      accessToken: "access",
+      user: {
+        id: "user-1",
+        email: "user@example.com",
+        name: "User",
+        active: true,
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+      },
+    }).success).toBe(true);
+  });
+
+  it("limits login passwords to 128 characters", () => {
+    expect(loginInputSchema.safeParse({ email: "user@example.com", password: "x".repeat(129) }).success).toBe(false);
+  });
+
+  it("requires 15-character new passwords and allows up to 128 characters", () => {
+    const base = { email: "user@example.com", name: "User" };
+    expect(registerInputSchema.safeParse({ ...base, password: "x".repeat(14) }).success).toBe(false);
+    expect(registerInputSchema.safeParse({ ...base, password: "x".repeat(128) }).success).toBe(true);
+    expect(changePasswordInputSchema.safeParse({ currentPassword: "legacy", newPassword: "x".repeat(129) }).success).toBe(false);
+  });
+});

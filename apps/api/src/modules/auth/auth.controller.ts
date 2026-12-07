@@ -36,11 +36,12 @@ export async function loginHandler(request: FastifyRequest, reply: FastifyReply)
 
   setRefreshCookie(reply, result.refreshToken);
 
-  reply.code(HTTP_CODE.OK).send({
+  const response: Record<string, unknown> = {
     accessToken: result.accessToken,
-    refreshToken: result.refreshToken,
     user: result.user,
-  });
+  };
+  if (!request.headers.origin) response.refreshToken = result.refreshToken;
+  reply.code(HTTP_CODE.OK).send(response);
 }
 
 export async function meHandler(request: FastifyRequest, reply: FastifyReply): Promise<void> {
@@ -59,11 +60,12 @@ export async function refreshTokenHandler(
 
   setRefreshCookie(reply, result.refreshToken);
 
-  reply.code(HTTP_CODE.OK).send({
+  const response: Record<string, unknown> = {
     accessToken: result.accessToken,
-    refreshToken: result.refreshToken,
     user: result.user,
-  });
+  };
+  if (!request.headers.origin) response.refreshToken = result.refreshToken;
+  reply.code(HTTP_CODE.OK).send(response);
 }
 
 export async function logoutHandler(request: FastifyRequest, reply: FastifyReply): Promise<void> {
