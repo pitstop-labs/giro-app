@@ -1,0 +1,110 @@
+erDiagram
+    USERS ||--o{ USER_GARAGES : belongs_to
+    GARAGES ||--o{ USER_GARAGES : has_members
+    GARAGES ||--o{ VEHICLES : contains
+    VEHICLE_CATALOG ||--o{ VEHICLES : identifies
+    VEHICLE_CATALOG ||--o{ FIPE_PRICE_HISTORY : has_prices
+    VEHICLES ||--o{ REFUELINGS : has
+    VEHICLES ||--o{ MAINTENANCE_RECORDS : has
+    VEHICLES ||--o{ MAINTENANCE_SCHEDULES : schedules
+    MAINTENANCE_RECORDS o|--o{ MAINTENANCE_SCHEDULES : originates
+    MAINTENANCE_SCHEDULES o{--o| MAINTENANCE_RECORDS : completed_by
+
+    USERS {
+        uuid id PK
+        text email UK
+        text google_sub UK "NULL"
+        text phone UK "NULL"
+        text password_hash "NULL"
+        text name
+        boolean active
+        timestamptz email_verified_at "NULL"
+        timestamptz phone_verified_at "NULL"
+        timestamptz created_at
+        timestamptz updated_at
+    }
+
+    GARAGES {
+        uuid id PK
+        text name "NULL"
+        timestamptz created_at
+        timestamptz updated_at
+    }
+
+    USER_GARAGES {
+        uuid user_id PK, FK
+        uuid garage_id PK, FK
+        text role
+        timestamptz created_at
+    }
+
+    VEHICLE_CATALOG {
+        uuid id PK
+        text fipe_code UK
+        text type
+        text brand
+        text model
+        text version
+        smallint model_year
+        text fuel
+        timestamptz created_at
+    }
+
+    FIPE_PRICE_HISTORY {
+        uuid id PK
+        uuid vehicle_catalog_id FK
+        numeric reference_price
+        date reference_date
+        timestamptz created_at
+    }
+
+    VEHICLES {
+        uuid id PK
+        uuid garage_id FK
+        uuid vehicle_catalog_id FK
+        date purchased_at "NULL"
+        integer current_odometer_km
+        text nickname "NULL"
+        text license_plate "NULL"
+        text photo_storage_key "NULL"
+        timestamptz created_at
+        timestamptz updated_at
+    }
+
+    MAINTENANCE_RECORDS {
+        uuid id PK
+        uuid vehicle_id FK
+        date performed_on
+        text[] performed_services
+        integer odometer_km "EX: 'oil_change, air_filter'"
+        numeric total_amount
+        text performed_at_place
+        text observation "NULL"
+        text invoice_storage_url "NULL"
+        timestamptz created_at
+        timestamptz updated_at
+    }
+
+    MAINTENANCE_SCHEDULES {
+        uuid id PK
+        uuid vehicle_id FK
+        uuid source_maintenance_record_id FK "NULL"
+        uuid completed_maintenance_record_id FK "NULL"
+        text name
+        text status
+        integer due_odometer_km
+        date due_on
+        timestamptz created_at
+        timestamptz updated_at
+    }
+
+    REFUELINGS {
+        uuid id PK
+        uuid vehicle_id FK
+        integer odometer_km
+        numeric price_per_liter
+        numeric amount
+        numeric liters
+        text observation "NULL"
+        timestamptz created_at
+    }

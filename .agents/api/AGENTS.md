@@ -12,6 +12,7 @@ to the code under `apps/api/src/`; nothing is invented.
 | File | Content |
 |---|---|
 | [`architecture.md`](./architecture.md) | How the API is organized: `app/config/plugins/modules/shared`, layers, dependency direction, Env (Zod), degraded-mode infra |
+| [`er-diagram.mmd`](./er-diagram.mmd) | Database entities and the Google identity fields in `users` |
 | [`stack.md`](./stack.md) | Stack and dependencies (Fastify 5, Zod 4, Prisma 6, Postgres, Redis, Argon2, Vitest), scripts, Docker, E2E |
 | [`code-standards.md`](./code-standards.md) | Conventions: modules, barrels, named exports, Zod schemas, controller/service/repository split |
 | [`flows.md`](./flows.md) | Key flows (Mermaid): login, refresh + reuse detection, logout; token model |
