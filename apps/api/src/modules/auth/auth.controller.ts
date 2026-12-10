@@ -1,6 +1,6 @@
 import type { FastifyReply, FastifyRequest } from "fastify";
-import type { LoginInput } from "./auth.schema.js";
-import { login, me, refreshAccessToken, revokeTokens } from "./auth.service.js";
+import type { GoogleLoginInput, LoginInput } from "./auth.schema.js";
+import { login, loginWithGoogle, me, refreshAccessToken, revokeTokens } from "./auth.service.js";
 import { getEnv } from "../../config/env.js";
 import { UnauthorizedError } from "../../shared/errors/app-error.js";
 import { HTTP_CODE } from "../../shared/http/codes.js";
@@ -36,6 +36,19 @@ export async function loginHandler(request: FastifyRequest, reply: FastifyReply)
 
   setRefreshCookie(reply, result.refreshToken);
 
+  const response: Record<string, unknown> = {
+    accessToken: result.accessToken,
+    user: result.user,
+  };
+  if (!request.headers.origin) response.refreshToken = result.refreshToken;
+  reply.code(HTTP_CODE.OK).send(response);
+}
+
+export async function googleLoginHandler(request: FastifyRequest, reply: FastifyReply): Promise<void> {
+  const body = request.body as GoogleLoginInput;
+  const result = await loginWithGoogle(request.server.prisma, request.server.jwt, body.idToken);
+
+  setRefreshCookie(reply, result.refreshToken);
   const response: Record<string, unknown> = {
     accessToken: result.accessToken,
     user: result.user,

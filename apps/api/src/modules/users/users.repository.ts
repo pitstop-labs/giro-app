@@ -15,7 +15,7 @@ export function createUser(prisma: PrismaClient, data: RegisterInput & { passwor
     data: {
       email: data.email,
       name: data.name,
-      password: data.password,
+      passwordHash: data.password,
     },
     select: userSelect,
   });
@@ -25,6 +25,10 @@ export function findUserByEmail(prisma: PrismaClient, email: string) {
   return prisma.user.findUnique({
     where: { email },
   });
+}
+
+export function findUserByGoogleSub(prisma: Pick<PrismaClient, "user">, googleSub: string) {
+  return prisma.user.findUnique({ where: { googleSub } });
 }
 
 export function findUserById(prisma: PrismaClient, id: string) {
@@ -37,13 +41,13 @@ export function findUserById(prisma: PrismaClient, id: string) {
 export function findUserWithPassword(prisma: PrismaClient, id: string) {
   return prisma.user.findUnique({
     where: { id },
-    select: { id: true, password: true, active: true },
+    select: { id: true, passwordHash: true, active: true },
   });
 }
 
 export function updateUserPassword(prisma: Pick<PrismaClient, "user">, id: string, hashedPassword: string) {
   return prisma.user.update({
     where: { id },
-    data: { password: hashedPassword },
+    data: { passwordHash: hashedPassword },
   });
 }

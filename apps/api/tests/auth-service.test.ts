@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { UnauthorizedError } from "../src/shared/errors/app-error.js";
 import { login, refreshAccessToken } from "../src/modules/auth/auth.service.js";
 import { findUserByEmail } from "../src/modules/users/users.repository.js";
-import { findSessionByRefreshToken, revokeFamily, revokeSessionIfActive } from "../src/modules/auth/session.repository.js";
+import { createSession, findSessionByRefreshToken, revokeFamily, revokeSessionIfActive } from "../src/modules/auth/session.repository.js";
 
 const { verify } = vi.hoisted(() => ({ verify: vi.fn().mockResolvedValue(true) }));
 
@@ -40,7 +40,7 @@ describe("login credential checks", () => {
       email: "inactive@example.com",
       name: "Inactive",
       active: false,
-      password: DUMMY_HASH,
+      passwordHash: DUMMY_HASH,
       createdAt: new Date(),
       updatedAt: new Date(),
     } as never);
@@ -71,7 +71,7 @@ describe("login credential checks", () => {
     };
     vi.mocked(findSessionByRefreshToken).mockResolvedValue(session as never);
     vi.mocked(revokeSessionIfActive).mockResolvedValue({ count: 0 } as never);
-    const tx = {};
+    const tx = { $queryRaw: vi.fn().mockResolvedValue([{ id: "user-1" }]) };
     const transaction = vi.fn(async (callback: (client: typeof tx) => Promise<boolean>) => callback(tx));
 
     await expect(
@@ -79,5 +79,44 @@ describe("login credential checks", () => {
     ).rejects.toMatchObject({ code: "TOKEN_REUSE_DETECTED" });
 
     expect(revokeFamily).toHaveBeenCalledWith(tx, "family-1");
+  });
+
+  it("locks the user before rotating a refresh token so Google conversion can revoke the whole rotation", async () => {
+    const calls: string[] = [];
+    const session = {
+      id: "session-2",
+      userId: "user-2",
+      refreshFamily: "family-2",
+      revokedAt: null,
+      expiresAt: new Date(Date.now() + 60_000),
+      user: {
+        id: "user-2",
+        email: "person@gmail.com",
+        name: "Person",
+        active: true,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      },
+    };
+    vi.mocked(findSessionByRefreshToken).mockResolvedValue(session as never);
+    vi.mocked(revokeSessionIfActive).mockImplementation((async () => {
+      calls.push("revoke-session");
+      return { count: 1 } as never;
+    }) as never);
+    vi.mocked(createSession).mockImplementation((async () => {
+      calls.push("create-session");
+      return {} as never;
+    }) as never);
+    const tx = {
+      $queryRaw: vi.fn(async () => {
+        calls.push("lock-user");
+        return [{ id: "user-2" }];
+      }),
+    };
+    const transaction = vi.fn(async (callback: (client: typeof tx) => Promise<unknown>) => callback(tx));
+
+    await refreshAccessToken({ $transaction: transaction } as never, { sign: vi.fn() }, "refresh-2");
+
+    expect(calls).toEqual(["lock-user", "revoke-session", "create-session"]);
   });
 });
