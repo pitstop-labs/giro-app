@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from "vitest";
-import { loadEnv, getEnv } from "../src/config/env.js";
+import { envSchema, loadEnv, getEnv } from "../src/config/env.js";
 
 describe("env", () => {
   beforeEach(() => {
@@ -30,9 +30,30 @@ describe("env", () => {
     expect(env.PORT).toBe(3001);
     expect(env.JWT_ACCESS_TTL).toBe("15m");
     expect(env.JWT_REFRESH_TTL_DAYS).toBe(7);
+    expect(env.AUTH_LOGIN_IDENTIFIER_MAX).toBe(3);
+    expect(env.AUTH_LOGIN_IDENTIFIER_WINDOW_MS).toBe(2000);
 
     // Cached call returns same instance
     const cached = getEnv();
     expect(cached).toBe(env);
+  });
+
+  it("requires explicit secure production origin and non-placeholder secrets", () => {
+    const base = {
+      NODE_ENV: "production",
+      DATABASE_URL: "postgresql://test:test@localhost:5432/test",
+      REDIS_URL: "redis://localhost:6379",
+      JWT_ACCESS_SECRET: "change-me-access-secret-minimum-32-chars",
+      JWT_REFRESH_SECRET: "b".repeat(40),
+      CORS_ORIGIN: "http://app.example.com",
+    };
+
+    expect(envSchema.safeParse(base).success).toBe(false);
+    expect(envSchema.safeParse({
+      ...base,
+      JWT_ACCESS_SECRET: "a".repeat(40),
+      CORS_ORIGIN: "https://app.example.com",
+    }).success).toBe(true);
+    expect(envSchema.safeParse({ ...base, NODE_ENV: undefined }).success).toBe(false);
   });
 });

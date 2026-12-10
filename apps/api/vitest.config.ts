@@ -16,6 +16,8 @@ export default defineConfig({
       JWT_ACCESS_SECRET: "test-access-secret-for-testing-minimum-length-32",
       JWT_REFRESH_SECRET: "test-refresh-secret-for-testing-minimum-length-32",
       CORS_ORIGIN: "http://localhost:5173",
+      AUTH_LOGIN_IDENTIFIER_MAX: "3",
+      AUTH_LOGIN_IDENTIFIER_WINDOW_MS: "2000",
       LOG_LEVEL: "error",
     },
     coverage: {

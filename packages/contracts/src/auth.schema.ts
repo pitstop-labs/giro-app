@@ -4,7 +4,7 @@ import { userResponseSchema } from "./users.schema.js";
 
 export const loginInputSchema = z.object({
   email: z.string().min(1, "Informe seu e-mail").email("E-mail inválido").max(255),
-  password: z.string().min(1, "Informe sua senha"),
+  password: z.string().min(1, "Informe sua senha").max(128),
 });
 
 export type LoginInput = z.infer<typeof loginInputSchema>;
@@ -20,7 +20,7 @@ export type RefreshInput = z.infer<typeof refreshInputSchema>;
 
 export const loginResponseSchema = z.object({
   accessToken: z.string(),
-  refreshToken: z.string(),
+  refreshToken: z.string().optional(),
   user: userResponseSchema,
 });
 

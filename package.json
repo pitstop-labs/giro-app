@@ -9,7 +9,8 @@
   "scripts": {
     "build:contracts": "npm run build --workspace=@base/contracts",
     "dev:mobile": "npm run build:contracts && npm run start --workspace=@base/mobile",
-    "dev:api": "npm run build:contracts && npm run dev --workspace=@base/api",
+    "prepare:api": "npm run docker:up --workspace=@base/api && npm run prisma:deploy --workspace=@base/api",
+    "dev:api": "npm run prepare:api && npm run build:contracts && npm run dev --workspace=@base/api",
     "build:api": "npm run build:contracts && npm run build --workspace=@base/api",
     "lint:mobile": "npm run lint --workspace=@base/mobile",
     "lint:api": "npm run lint --workspace=@base/api",
@@ -22,5 +23,8 @@
   },
   "engines": {
     "node": ">=22"
+  },
+  "devDependencies": {
+    "lightningcss": "1.30.1"
   }
 }

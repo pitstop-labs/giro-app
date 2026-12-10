@@ -97,6 +97,20 @@ describe("ErrorHandler", () => {
     });
   });
 
+  it("returns a generic temporary failure for login infrastructure errors", () => {
+    const request = { ...mockRequest(), url: "/api/v1/auth/login" };
+    const reply = mockReply();
+
+    makeHandler().handleError(new Error("Redis connection contains private details"), request, reply);
+
+    expect(reply.code).toHaveBeenCalledWith(503);
+    expect(reply.send).toHaveBeenCalledWith({
+      code: "AUTH_TEMPORARILY_UNAVAILABLE",
+      message: "Authentication temporarily unavailable",
+    });
+    expect(request.log.error).toHaveBeenCalledWith({ statusCode: 503 }, "Login temporarily unavailable");
+  });
+
   it("maps 401 Fastify errors to UNAUTHORIZED", () => {
     const handler = makeHandler();
     const reply = mockReply();

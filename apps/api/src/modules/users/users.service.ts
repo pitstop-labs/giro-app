@@ -55,5 +55,11 @@ export async function changePassword(
   }
 
   const hashed = await argon2.hash(input.newPassword);
-  await updateUserPassword(prisma, user.id, hashed);
+  await prisma.$transaction(async (tx) => {
+    await updateUserPassword(tx, user.id, hashed);
+    await tx.session.updateMany({
+      where: { userId: user.id, revokedAt: null },
+      data: { revokedAt: new Date() },
+    });
+  });
 }

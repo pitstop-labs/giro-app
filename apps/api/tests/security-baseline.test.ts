@@ -127,5 +127,62 @@ describe("security baseline", () => {
       expect(res.headers["x-ratelimit-limit"]).toBeDefined();
       expect(res.headers["x-ratelimit-remaining"]).toBeDefined();
     });
+
+    it("limits login requests from one IP", async () => {
+      app = await build();
+      for (let attempt = 0; attempt < 100; attempt++) {
+        await app.inject({
+          method: "POST",
+          url: "/api/v1/auth/login",
+          remoteAddress: "203.0.113.50",
+          payload: { email: "invalid-email", password: "any-password" },
+        });
+      }
+
+      const limited = await app.inject({
+        method: "POST",
+        url: "/api/v1/auth/login",
+        remoteAddress: "203.0.113.50",
+        payload: { email: "invalid-email", password: "any-password" },
+      });
+
+      expect(limited.statusCode).toBe(429);
+      expect(limited.payload).not.toMatch(/INVALID_CREDENTIALS/);
+    });
+
+    it("limits one normalized login identifier across IPs and releases it after the window", async () => {
+      app = await build();
+      const email = `throttle-${Date.now()}@example.com`;
+      const windowMs = Number(process.env.AUTH_LOGIN_IDENTIFIER_WINDOW_MS);
+
+      for (let attempt = 0; attempt < Number(process.env.AUTH_LOGIN_IDENTIFIER_MAX); attempt++) {
+        const res = await app.inject({
+          method: "POST",
+          url: "/api/v1/auth/login",
+          remoteAddress: `192.0.2.${attempt + 1}`,
+          payload: { email, password: "any-password" },
+        });
+        expect(res.statusCode).toBe(app.dbStatus.connected ? 401 : 503);
+        expect(res.payload).not.toContain(email);
+      }
+
+      const limited = await app.inject({
+        method: "POST",
+        url: "/api/v1/auth/login",
+        remoteAddress: "198.51.100.20",
+        payload: { email: email.toUpperCase(), password: "any-password" },
+      });
+      expect(limited.statusCode).toBe(429);
+      expect(limited.payload).not.toContain(email);
+
+      await new Promise((resolve) => setTimeout(resolve, windowMs + 50));
+      const reset = await app.inject({
+        method: "POST",
+        url: "/api/v1/auth/login",
+        remoteAddress: "198.51.100.20",
+        payload: { email, password: "any-password" },
+      });
+      expect(reset.statusCode).toBe(app.dbStatus.connected ? 401 : 503);
+    });
   });
 });

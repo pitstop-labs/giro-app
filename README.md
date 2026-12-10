@@ -27,7 +27,7 @@ boilerplate foram mantidos.
 
 ```bash
 npm install          # na raiz — instala todos os workspaces (lockfile único na raiz)
-npm run dev:api      # rodar a API (apps/api)
+npm run dev:api      # prepara Docker/migrations e roda a API (apps/api)
 npm run dev:mobile   # Expo dev server (apps/mobile)
 ```
 
@@ -35,8 +35,9 @@ Validação por workspace: `npm run validate:mobile` e `npm run validate:api`
 (lint → typecheck → testes). Em CI, a API roda apenas smoke/unit (`test:ci`,
 sem precisar de Docker).
 
-Infra local (API): `npm run docker:up` em `apps/api` sobe Postgres (`127.0.0.1:5433`) e Redis
-(`127.0.0.1:6380`). Detalhes em [`apps/api/README.md`](apps/api/README.md).
+Infra local (API): `npm run prepare:api` sobe e aguarda Postgres/Redis saudáveis, depois aplica
+migrations pendentes. `npm run dev:api` executa essa preparação automaticamente. Detalhes em
+[`apps/api/README.md`](apps/api/README.md).
 
 ## Documentação de contexto
 

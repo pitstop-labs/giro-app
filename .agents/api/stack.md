@@ -34,11 +34,14 @@ Dev: `@eslint/js`, `typescript-eslint`, `eslint`, `prettier`, `prisma`, `tsx`, `
 `npm run type-check` · `npm run validate` (= lint → type-check → test) ·
 `npm run prisma:generate|migrate|deploy|studio` · `npm run docker:up|down`.
 
+Na raiz, `npm run prepare:api` inicia Postgres/Redis em background, aguarda os health checks e
+aplica migrations pendentes. `npm run dev:api` chama essa preparação automaticamente.
+
 ## CI (`test:ci`)
 
 O CI roda apenas smoke/unit (não exige Docker): `smoke`, `infra`, `security-baseline`, `env`,
 `errors`. Os testes de integração (`auth`, `users`) exigem Postgres/Redis locais via
-`docker compose up`.
+`npm run prepare:api` na raiz (ou `docker compose up -d` dentro de `apps/api`).
 
 ## Infraestrutura local (Docker)
 
@@ -54,9 +57,11 @@ Interface com o ambiente de teste: `DATABASE_URL` aponta para `…@localhost:543
 
 ## Ambientes e variáveis
 
-`NODE_ENV`, `PORT`, `HOST`, `DATABASE_URL`, `REDIS_URL`, `JWT_ACCESS_SECRET` (min 32),
+`NODE_ENV` (required), `PORT`, `HOST`, `DATABASE_URL`, `REDIS_URL`, `JWT_ACCESS_SECRET` (min 32),
 `JWT_REFRESH_SECRET` (min 32), `JWT_ACCESS_TTL` (15m), `JWT_REFRESH_TTL_DAYS` (7),
-`CORS_ORIGIN`, `SESSION_CLEANUP_CRON`, `LOG_LEVEL`. Template público em `.env.example`.
+`AUTH_LOGIN_IDENTIFIER_MAX`, `AUTH_LOGIN_IDENTIFIER_WINDOW_MS`, `CORS_ORIGIN`,
+`SESSION_CLEANUP_CRON`, `LOG_LEVEL`. Production requires HTTPS origin and non-placeholder JWT secrets.
+Template público em `.env.example`.
 
 ## E2E
 

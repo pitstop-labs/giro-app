@@ -41,7 +41,7 @@ export function findUserWithPassword(prisma: PrismaClient, id: string) {
   });
 }
 
-export function updateUserPassword(prisma: PrismaClient, id: string, hashedPassword: string) {
+export function updateUserPassword(prisma: Pick<PrismaClient, "user">, id: string, hashedPassword: string) {
   return prisma.user.update({
     where: { id },
     data: { password: hashedPassword },

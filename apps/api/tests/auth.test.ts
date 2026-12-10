@@ -1,4 +1,6 @@
+import { createHash } from "node:crypto";
 import { describe, it, expect, beforeAll, afterAll, beforeEach } from "vitest";
+import * as argon2 from "argon2";
 import { buildApp } from "../src/app/build-app.js";
 import type { FastifyInstance } from "fastify";
 
@@ -21,7 +23,7 @@ beforeEach(async () => {
 const uniqueEmail = () =>
   `auth-${Date.now()}-${Math.random().toString(36).slice(2, 8)}@example.com`;
 
-async function registerUser(email: string, password = "StrongPass1!", name = "Test") {
+async function registerUser(email: string, password = "StrongPassword1!", name = "Test") {
   const res = await app.inject({
     method: "POST",
     url: "/api/v1/users/register",
@@ -33,10 +35,12 @@ async function registerUser(email: string, password = "StrongPass1!", name = "Te
   return res.json<{ id: string }>();
 }
 
-async function login(email: string, password: string) {
+async function login(email: string, password: string, remoteAddress?: string, origin?: string) {
   return app.inject({
     method: "POST",
     url: "/api/v1/auth/login",
+    remoteAddress,
+    headers: origin ? { origin } : undefined,
     payload: { email, password },
   });
 }
@@ -79,7 +83,7 @@ async function logoutWithCookie(refreshCookie: string) {
 describe("POST /api/v1/auth/login", () => {
   it("logs in with valid credentials and returns access token + user", async () => {
     const email = uniqueEmail();
-    const password = "StrongPass1!";
+    const password = "StrongPassword1!";
     await registerUser(email, password);
 
     const res = await login(email, password);
@@ -101,7 +105,7 @@ describe("POST /api/v1/auth/login", () => {
 
   it("sets refresh_token cookie with secure attributes", async () => {
     const email = uniqueEmail();
-    const password = "StrongPass1!";
+    const password = "StrongPassword1!";
     await registerUser(email, password);
 
     const res = await login(email, password);
@@ -121,26 +125,41 @@ describe("POST /api/v1/auth/login", () => {
     expect(refreshCookie!.sameSite).toBe("Lax");
   });
 
+  it("keeps browser refresh tokens out of JSON while setting the HttpOnly cookie", async () => {
+    const email = uniqueEmail();
+    await registerUser(email);
+
+    const res = await login(email, "StrongPassword1!", undefined, "http://localhost:5173");
+
+    expect(res.statusCode).toBe(200);
+    expect(res.headers["set-cookie"]).toContain("HttpOnly");
+    expect(res.json()).not.toHaveProperty("refreshToken");
+  });
+
   it("creates a session record for successful login", async () => {
     const email = uniqueEmail();
-    const password = "StrongPass1!";
+    const password = "StrongPassword1!";
     await registerUser(email, password);
 
-    await login(email, password);
+    const loginResponse = await login(email, password);
+    const refreshToken = refreshTokenFromCookie(loginResponse);
 
     const sessions = await app.prisma.session.findMany();
     expect(sessions.length).toBe(1);
     expect(sessions[0].revokedAt).toBeNull();
-    expect(sessions[0].refreshToken).toBeDefined();
+    expect(sessions[0].refreshTokenHash).toBe(
+      createHash("sha256").update(refreshToken).digest("hex"),
+    );
+    expect(sessions[0]).not.toHaveProperty("refreshToken");
     expect(sessions[0].refreshFamily).toBeDefined();
   });
 
   it("returns same error for invalid email and wrong password (no user enumeration)", async () => {
     const email = uniqueEmail();
-    const password = "StrongPass1!";
+    const password = "StrongPassword1!";
     await registerUser(email, password);
 
-    const resWrongPass = await login(email, "WrongPass99!");
+    const resWrongPass = await login(email, "WrongPassword99!");
     expect(resWrongPass.statusCode).toBe(401);
     expect(resWrongPass.json<{ code: string }>().code).toBe("INVALID_CREDENTIALS");
 
@@ -149,9 +168,42 @@ describe("POST /api/v1/auth/login", () => {
     expect(resWrongEmail.json<{ code: string }>().code).toBe("INVALID_CREDENTIALS");
   });
 
+  it("limits attempts per normalized account across IPs and clears after the window", async () => {
+    const email = uniqueEmail();
+    await registerUser(email);
+    const limit = Number(process.env.AUTH_LOGIN_IDENTIFIER_MAX);
+    const windowMs = Number(process.env.AUTH_LOGIN_IDENTIFIER_WINDOW_MS);
+
+    for (let attempt = 0; attempt < limit; attempt++) {
+      const res = await login(email, "WrongPassword99!", `192.0.2.${attempt + 1}`);
+      expect(res.statusCode).toBe(401);
+      expect(res.json<{ code: string }>().code).toBe("INVALID_CREDENTIALS");
+    }
+
+    const limited = await login(email.toUpperCase(), "WrongPassword99!", "198.51.100.10");
+    expect(limited.statusCode).toBe(429);
+    expect(limited.payload).not.toContain(email);
+
+    await new Promise((resolve) => setTimeout(resolve, windowMs + 50));
+    const reset = await login(email, "WrongPassword99!", "198.51.100.10");
+    expect(reset.statusCode).toBe(401);
+  });
+
+  it("allows existing accounts to keep logging in with their legacy password length", async () => {
+    const email = uniqueEmail();
+    const password = "LegacyPass1!";
+    await app.prisma.user.create({
+      data: { email, name: "Legacy", password: await argon2.hash(password) },
+    });
+
+    const res = await login(email, password);
+
+    expect(res.statusCode).toBe(200);
+  });
+
   it("returns 401 for inactive account with generic error", async () => {
     const email = uniqueEmail();
-    const password = "StrongPass1!";
+    const password = "StrongPassword1!";
     await registerUser(email, password);
 
     const user = await app.prisma.user.findFirst({ where: { email } });
@@ -179,8 +231,13 @@ describe("POST /api/v1/auth/login", () => {
     const res = await app.inject({
       method: "POST",
       url: "/api/v1/auth/login",
-      payload: { email: "notanemail", password: "StrongPass1!" },
+      payload: { email: "notanemail", password: "StrongPassword1!" },
     });
+    expect(res.statusCode).toBe(400);
+  });
+
+  it("rejects login passwords above the request limit", async () => {
+    const res = await login("large-password@example.com", "x".repeat(129));
     expect(res.statusCode).toBe(400);
   });
 });
@@ -188,7 +245,7 @@ describe("POST /api/v1/auth/login", () => {
 describe("GET /api/v1/auth/me", () => {
   it("returns the authenticated user profile", async () => {
     const email = uniqueEmail();
-    const password = "StrongPass1!";
+    const password = "StrongPassword1!";
     await registerUser(email, password);
 
     const loginRes = await login(email, password);
@@ -259,7 +316,7 @@ describe("GET /api/v1/auth/me", () => {
 describe("POST /api/v1/auth/refresh", () => {
   it("returns new access token and user with a fresh cookie", async () => {
     const email = uniqueEmail();
-    const password = "StrongPass1!";
+    const password = "StrongPassword1!";
     await registerUser(email, password);
 
     const loginRes = await login(email, password);
@@ -286,9 +343,26 @@ describe("POST /api/v1/auth/refresh", () => {
     expect(refreshCookie!.sameSite).toBe("Lax");
   });
 
+  it("keeps browser refresh tokens out of refresh JSON", async () => {
+    const email = uniqueEmail();
+    await registerUser(email);
+    const loginRes = await login(email, "StrongPassword1!", undefined, "http://localhost:5173");
+    const refreshCookie = extractRefreshCookie(loginRes);
+
+    const res = await app.inject({
+      method: "POST",
+      url: "/api/v1/auth/refresh",
+      headers: { cookie: refreshCookie, origin: "http://localhost:5173" },
+    });
+
+    expect(res.statusCode).toBe(200);
+    expect(res.headers["set-cookie"]).toContain("HttpOnly");
+    expect(res.json()).not.toHaveProperty("refreshToken");
+  });
+
   it("creates a new session on rotation and revokes the old one", async () => {
     const email = uniqueEmail();
-    const password = "StrongPass1!";
+    const password = "StrongPassword1!";
     await registerUser(email, password);
 
     const loginRes = await login(email, password);
@@ -329,7 +403,7 @@ describe("POST /api/v1/auth/refresh", () => {
 
   it("returns 401 for an expired session", async () => {
     const email = uniqueEmail();
-    const password = "StrongPass1!";
+    const password = "StrongPassword1!";
     await registerUser(email, password);
 
     const loginRes = await login(email, password);
@@ -349,7 +423,7 @@ describe("POST /api/v1/auth/refresh", () => {
 
   it("detects reuse and revokes the entire token family", async () => {
     const email = uniqueEmail();
-    const password = "StrongPass1!";
+    const password = "StrongPassword1!";
     await registerUser(email, password);
 
     const loginRes = await login(email, password);
@@ -371,7 +445,7 @@ describe("POST /api/v1/auth/refresh", () => {
 
   it("allows multiple consecutive rotations", async () => {
     const email = uniqueEmail();
-    const password = "StrongPass1!";
+    const password = "StrongPassword1!";
     await registerUser(email, password);
 
     let cookie = extractRefreshCookie(await login(email, password));
@@ -385,7 +459,7 @@ describe("POST /api/v1/auth/refresh", () => {
 
   it("accepts refresh token in the body (native flow) and rotates", async () => {
     const email = uniqueEmail();
-    const password = "StrongPass1!";
+    const password = "StrongPassword1!";
     await registerUser(email, password);
 
     const loginRes = await login(email, password);
@@ -403,7 +477,7 @@ describe("POST /api/v1/auth/refresh", () => {
 
   it("prefers the cookie over the body when both are present", async () => {
     const email = uniqueEmail();
-    const password = "StrongPass1!";
+    const password = "StrongPassword1!";
     await registerUser(email, password);
 
     const loginRes = await login(email, password);
@@ -443,7 +517,7 @@ describe("POST /api/v1/auth/refresh", () => {
 describe("POST /api/v1/auth/logout", () => {
   it("revokes the session and returns 204", async () => {
     const email = uniqueEmail();
-    const password = "StrongPass1!";
+    const password = "StrongPassword1!";
     await registerUser(email, password);
 
     const loginRes = await login(email, password);
@@ -468,7 +542,7 @@ describe("POST /api/v1/auth/logout", () => {
 
   it("revokes the session from the body and returns 204", async () => {
     const email = uniqueEmail();
-    const password = "StrongPass1!";
+    const password = "StrongPassword1!";
     await registerUser(email, password);
 
     const loginRes = await login(email, password);
@@ -488,7 +562,7 @@ describe("POST /api/v1/auth/logout", () => {
 
   it("cannot refresh after logout", async () => {
     const email = uniqueEmail();
-    const password = "StrongPass1!";
+    const password = "StrongPassword1!";
     await registerUser(email, password);
 
     const loginRes = await login(email, password);
