@@ -3,10 +3,13 @@ import { ScrollView } from 'react-native';
 import { Button, Text } from '@/shared/design-system';
 import { ControlledTextField, Form } from '@/shared/components/form';
 
-import { useLoginForm } from '../../hooks/useLoginForm';
+import { GoogleSignInButton } from '../../components/GoogleSignInButton';
+import { useGoogleLogin, useLoginForm } from '../../hooks';
+import { isGoogleSignInConfigured } from '../../bootstrap';
 
 export function LoginScreen() {
   const { form, onSubmit, isLoading } = useLoginForm();
+  const googleLogin = useGoogleLogin();
   const serverError = form.formState.errors.root?.server?.message;
 
   return (
@@ -50,6 +53,25 @@ export function LoginScreen() {
           {isLoading ? 'Entrando...' : 'Entrar'}
         </Button>
       </Form>
+      {isGoogleSignInConfigured() ? (
+        <>
+          <GoogleSignInButton
+            style={{ marginTop: 16, alignSelf: 'center' }}
+            colorScheme="light"
+            size="standard"
+            signInBehavior="none"
+            loading={googleLogin.isLoading}
+            disabled={isLoading || googleLogin.isLoading}
+            accessibilityLabel="Entrar com Google"
+            onPress={() => void googleLogin.signInWithGoogle()}
+          />
+          {googleLogin.error ? (
+            <Text variant="caption" className="mt-2 text-center text-red-600">
+              {googleLogin.error}
+            </Text>
+          ) : null}
+        </>
+      ) : null}
     </ScrollView>
   );
 }

@@ -3,6 +3,19 @@ import { backend } from '@/test/mocks/backend';
 import { AuthService } from '../services/AuthService';
 
 describe('AuthService', () => {
+  it('sends the Google ID token to the Giro session endpoint', async () => {
+    const tokens = await AuthService.googleLogin('opaque-google-id-token');
+
+    expect(tokens).toEqual({ accessToken: 'google-access', refreshToken: 'google-refresh' });
+    expect(backend.googleLoginCalls).toEqual(['opaque-google-id-token']);
+  });
+
+  it('surfaces recoverable Google authentication failures', async () => {
+    backend.rejectGoogleLogin = true;
+
+    await expect(AuthService.googleLogin('expired-google-id-token')).rejects.toMatchObject({ status: 401 });
+  });
+
   it('login returns tokens on success', async () => {
     const tokens = await AuthService.login({ email: 'a@b.com', password: 'secret' });
     expect(tokens).toEqual({ accessToken: 'access-1', refreshToken: 'refresh-1' });
