@@ -22,7 +22,7 @@ describe("seedTestUser", () => {
       update: {},
       create: { email: localEnv.TEST_USER_EMAIL, name: "Usuário de teste" },
     });
-    expect(await argon2.verify(upsert.mock.calls[0][0].create.password, localEnv.TEST_USER_PASSWORD)).toBe(true);
+    expect(await argon2.verify(upsert.mock.calls[0][0].create.passwordHash, localEnv.TEST_USER_PASSWORD)).toBe(true);
   });
 
   it("rejects non-local databases", async () => {

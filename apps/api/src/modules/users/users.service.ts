@@ -45,7 +45,11 @@ export async function changePassword(
     throw new UnauthorizedError("User not found or inactive", "USER_NOT_FOUND");
   }
 
-  const valid = await argon2.verify(user.password, input.currentPassword);
+  if (!user.passwordHash) {
+    throw new UnauthorizedError("Current password is incorrect", "INVALID_CURRENT_PASSWORD");
+  }
+
+  const valid = await argon2.verify(user.passwordHash, input.currentPassword);
   if (!valid) {
     throw new UnauthorizedError("Current password is incorrect", "INVALID_CURRENT_PASSWORD");
   }
@@ -56,6 +60,15 @@ export async function changePassword(
 
   const hashed = await argon2.hash(input.newPassword);
   await prisma.$transaction(async (tx) => {
+    const locked = await tx.$queryRaw<Array<{ id: string }>>`
+      SELECT id FROM users
+      WHERE id = ${user.id}::uuid AND active = true AND password_hash = ${user.passwordHash}
+      FOR UPDATE
+    `;
+    if (locked.length === 0) {
+      throw new UnauthorizedError("Current password is incorrect", "INVALID_CURRENT_PASSWORD");
+    }
+
     await updateUserPassword(tx, user.id, hashed);
     await tx.session.updateMany({
       where: { userId: user.id, revokedAt: null },

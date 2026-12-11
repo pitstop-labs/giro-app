@@ -193,7 +193,7 @@ describe("POST /api/v1/auth/login", () => {
     const email = uniqueEmail();
     const password = "LegacyPass1!";
     await app.prisma.user.create({
-      data: { email, name: "Legacy", password: await argon2.hash(password) },
+      data: { email, name: "Legacy", passwordHash: await argon2.hash(password) },
     });
 
     const res = await login(email, password);

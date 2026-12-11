@@ -48,6 +48,15 @@ async function handleAuthLogin(req: RoutedRequest): Promise<MockResponse> {
   return json(200, { accessToken: 'access-1', refreshToken: 'refresh-1' });
 }
 
+async function handleGoogleLogin(req: RoutedRequest): Promise<MockResponse> {
+  const body = req.body as { idToken: string };
+  backend.googleLoginCalls.push(body.idToken);
+  if (backend.rejectGoogleLogin) {
+    return json(401, { message: 'Invalid Google credentials', code: 'INVALID_GOOGLE_TOKEN' });
+  }
+  return json(200, { accessToken: 'google-access', refreshToken: 'google-refresh' });
+}
+
 async function handleAuthRefresh(req: RoutedRequest): Promise<MockResponse> {
   const body = req.body as { refreshToken?: string } | undefined;
 
@@ -86,6 +95,9 @@ function routeRequest(req: RoutedRequest): Promise<MockResponse> {
   const authPath = `${env.apiUrlPrefix}/auth`;
   if (req.method === 'POST' && req.pathname.endsWith(`${authPath}/login`)) {
     return handleAuthLogin(req);
+  }
+  if (req.method === 'POST' && req.pathname.endsWith(`${authPath}/google`)) {
+    return handleGoogleLogin(req);
   }
   if (req.method === 'POST' && req.pathname.endsWith(`${authPath}/refresh`)) {
     return handleAuthRefresh(req);

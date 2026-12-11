@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import type { ZodTypeProvider } from "@fastify/type-provider-zod";
 import {
   loginInputSchema,
+  googleLoginInputSchema,
   loginResponseSchema,
   meResponseSchema,
   refreshInputSchema,
@@ -10,6 +11,7 @@ import {
 } from "./auth.schema.js";
 import {
   loginHandler,
+  googleLoginHandler,
   meHandler,
   refreshTokenHandler,
   logoutHandler,
@@ -27,6 +29,11 @@ export async function initAuthRoutes(app: FastifyInstance) {
       const { email } = request.body as LoginInput;
       return `auth-login:${createHash("sha256").update(email.toLowerCase().trim()).digest("hex")}`;
     },
+  });
+  const limitGoogleByIp = app.createRateLimit({
+    max: env.AUTH_LOGIN_IDENTIFIER_MAX,
+    timeWindow: env.AUTH_LOGIN_IDENTIFIER_WINDOW_MS,
+    keyGenerator: (request) => `auth-google:${request.ip}`,
   });
 
   app.withTypeProvider<ZodTypeProvider>().route({
@@ -52,6 +59,29 @@ export async function initAuthRoutes(app: FastifyInstance) {
       }
     },
     handler: loginHandler,
+  });
+
+  app.withTypeProvider<ZodTypeProvider>().route({
+    method: "POST",
+    url: "/auth/google",
+    schema: {
+      tags: ["Auth"],
+      description: "Authenticate with a verified Google ID token and establish a Giro session.",
+      body: googleLoginInputSchema,
+      response: { 200: loginResponseSchema },
+    },
+    preHandler: async (request) => {
+      try {
+        const result = await limitGoogleByIp(request);
+        if ("isExceeded" in result && result.isExceeded) {
+          throw Object.assign(new Error("Too many requests, please try again later"), { statusCode: 429 });
+        }
+      } catch (error) {
+        if ((error as { statusCode?: number }).statusCode === 429) throw error;
+        throw Object.assign(new Error("Authentication temporarily unavailable"), { statusCode: 503 });
+      }
+    },
+    handler: googleLoginHandler,
   });
 
   app.withTypeProvider<ZodTypeProvider>().route({

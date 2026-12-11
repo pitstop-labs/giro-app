@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   changePasswordInputSchema,
   loginInputSchema,
+  googleLoginInputSchema,
   loginResponseSchema,
   registerInputSchema,
 } from "@base/contracts";
@@ -23,6 +24,12 @@ describe("shared auth contracts", () => {
 
   it("limits login passwords to 128 characters", () => {
     expect(loginInputSchema.safeParse({ email: "user@example.com", password: "x".repeat(129) }).success).toBe(false);
+  });
+
+  it("accepts a bounded Google ID token", () => {
+    expect(googleLoginInputSchema.safeParse({ idToken: "id-token" }).success).toBe(true);
+    expect(googleLoginInputSchema.safeParse({ idToken: "" }).success).toBe(false);
+    expect(googleLoginInputSchema.safeParse({ idToken: "x".repeat(8193) }).success).toBe(false);
   });
 
   it("requires 15-character new passwords and allows up to 128 characters", () => {

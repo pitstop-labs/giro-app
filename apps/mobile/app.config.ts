@@ -10,7 +10,17 @@ function resolveBuildEnvironment(value: string | undefined): AppEnvironment {
 }
 
 const ENVIRONMENT = resolveBuildEnvironment(process.env.EXPO_PUBLIC_ENV);
-const BUNDLE_BASE = process.env.APP_BUNDLE_IDENTIFIER_BASE ?? 'com.baseweb.mobile';
+const BUNDLE_BASE = process.env.APP_BUNDLE_IDENTIFIER_BASE ?? 'com.pitstoplabs.giroapp';
+const EAS_PROJECT_ID = 'b7291a7c-2a6e-4d30-bb00-0c933f7b73b3';
+const GOOGLE_IOS_CLIENT_ID = process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID;
+const GOOGLE_WEB_CLIENT_ID = process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID;
+
+const googlePlugins: ExpoConfig['plugins'] = GOOGLE_IOS_CLIENT_ID
+  ? [[
+      'react-native-nitro-google-signin',
+      { iosUrlScheme: GOOGLE_IOS_CLIENT_ID.split('.').reverse().join('.') },
+    ]]
+  : [];
 
 const API_URLS: Record<AppEnvironment, string> = {
   development: 'http://localhost:3000',
@@ -28,6 +38,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   ...config,
   name: 'Giro',
   slug: 'giro',
+  owner: 'pitstoplabs',
   version: '1.0.0',
   orientation: 'portrait',
   icon: './assets/images/icon.png',
@@ -74,6 +85,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
         project: 'PLACEHOLDER_PROJECT',
       },
     ],
+    ...googlePlugins,
   ],
 
   experiments: {
@@ -82,7 +94,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   },
 
   updates: {
-    url: 'https://u.expo.dev/PLACEHOLDER_EAS_PROJECT_ID',
+    url: `https://u.expo.dev/${EAS_PROJECT_ID}`,
     enabled: ENVIRONMENT !== 'development',
     fallbackToCacheTimeout: 0,
   },
@@ -96,6 +108,13 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     },
     posthog: {
       key: process.env.EXPO_PUBLIC_POSTHOG_KEY,
+    },
+    google: {
+      webClientId: GOOGLE_WEB_CLIENT_ID,
+      iosClientId: GOOGLE_IOS_CLIENT_ID,
+    },
+    eas: {
+      projectId: EAS_PROJECT_ID,
     },
   },
 });
