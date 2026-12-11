@@ -33,8 +33,9 @@ apps/api/
 │       ├── http/          # HTTP_CODE + HttpCode
 │       ├── utils/         # getPackageVersion
 │       └── index.ts       # barrel
-├── prisma/                # schema.prisma + migrations + seed
-└── tests/                 # Vitest (integração + unit)
+└── prisma/                # schema.prisma + migrations + seed + seed.test.ts (teste colocalizado)
+
+Os testes Vitest de cada domínio ficam junto ao código em `src/` (por exemplo, `modules/auth/*.test.ts`, `app/*.test.ts` e `shared/errors/*.test.ts`).
 ```
 
 ## Composition root (`buildApp`)

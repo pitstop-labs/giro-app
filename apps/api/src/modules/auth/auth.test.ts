@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { describe, it, expect, beforeAll, afterAll, beforeEach } from "vitest";
 import * as argon2 from "argon2";
-import { buildApp } from "../src/app/build-app.js";
+import { buildApp } from "../../app/build-app.js";
 import type { FastifyInstance } from "fastify";
 
 let app: FastifyInstance;

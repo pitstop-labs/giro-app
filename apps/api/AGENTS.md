@@ -22,6 +22,7 @@ This file only adds app-specific notes that apply inside `apps/api`.
 - Env validation via zod schema in `src/config/env.ts`; secrets only from environment
   (`JWT_*_SECRET` min 32 chars), never in code.
 - Local infra: `npm run docker:up` (Postgres `127.0.0.1:5433`, Redis `127.0.0.1:6380`).
+  Tests live beside their source modules under `src/` and beside the Prisma seed under `prisma/`.
   Integration tests (`auth`/`users`) need both; `npm run test:ci` (smoke/unit) does not.
 - After schema changes run `npm run prisma:generate`; keep `npm run validate` green before
   concluding (lint → type-check → tests).

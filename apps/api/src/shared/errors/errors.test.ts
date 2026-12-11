@@ -8,7 +8,7 @@ import {
   ConflictError,
   TooManyRequestsError,
   isAppError,
-} from "../src/shared/errors/app-error.js";
+} from "./app-error.js";
 
 describe("AppError", () => {
   it("sets statusCode, code, and message", () => {
