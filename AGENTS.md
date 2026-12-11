@@ -1,7 +1,7 @@
 # Giro — AI Agent Instructions
 
 This document is the entry point for any AI agent (or human) working in this monorepo.
-Read it before writing or changing code. Detail lives in `.agents/`; the rule *here* is:
+Read it before writing or changing code. Detail lives in `.agents/docs/`; the rule _here_ is:
 **follow this overview, then the sibling documents — never guess.**
 
 ## What this project is
@@ -17,21 +17,21 @@ The layout anticipates `apps/web` (see Monorepo).
 Conflicts are resolved top-down. Never invent requirements; trace to these sources.
 
 1. **ADRs** — architecture decisions. In any conflict, **the ADR wins**.
-   Indexed with real status in [`.agents/decisions.md`](.agents/decisions.md).
+   Indexed with real status in [`.agents/docs/decisions.md`](.agents/docs/decisions.md).
 2. **Architecture guides** — consolidated operational rules, grouped by scope:
-   - **Comum**: [`.agents/monorepo.md`](.agents/monorepo.md) (workspaces, CI),
-     [`.agents/secrets.md`](.agents/secrets.md) (secret handling across apps),
-     [`.agents/code-standards.md`](.agents/code-standards.md) (global Clean Code rules).
-   - **Mobile** (`apps/mobile`): [`.agents/mobile/architecture.md`](.agents/mobile/architecture.md)
-     (how code is organized), [`.agents/mobile/code-standards.md`](.agents/mobile/code-standards.md)
-     (how to write it), [`.agents/mobile/stack.md`](.agents/mobile/stack.md) (stack and scripts),
-     [`.agents/mobile/secrets.md`](.agents/mobile/secrets.md) (client secrets),
-     [`.agents/mobile/flows.md`](.agents/mobile/flows.md) (key flows),
-     [`.agents/mobile/limits.md`](.agents/mobile/limits.md) (forbidden patterns).
-   - **API** (`apps/api`): [`.agents/api/AGENTS.md`](.agents/api/AGENTS.md) (entry),
-     [`.agents/api/architecture.md`](.agents/api/architecture.md),
-     [`.agents/api/stack.md`](.agents/api/stack.md),
-     [`.agents/api/flows.md`](.agents/api/flows.md).
+   - **Comum**: [`.agents/docs/monorepo.md`](.agents/docs/monorepo.md) (workspaces, CI),
+     [`.agents/docs/secrets.md`](.agents/docs/secrets.md) (secret handling across apps),
+     [`.agents/docs/code-standards.md`](.agents/docs/code-standards.md) (global Clean Code rules).
+   - **Mobile** (`apps/mobile`): [`.agents/docs/mobile/architecture.md`](.agents/docs/mobile/architecture.md)
+     (how code is organized), [`.agents/docs/mobile/code-standards.md`](.agents/docs/mobile/code-standards.md)
+     (how to write it), [`.agents/docs/mobile/stack.md`](.agents/docs/mobile/stack.md) (stack and scripts),
+     [`.agents/docs/mobile/secrets.md`](.agents/docs/mobile/secrets.md) (client secrets),
+     [`.agents/docs/mobile/flows.md`](.agents/docs/mobile/flows.md) (key flows),
+     [`.agents/docs/mobile/limits.md`](.agents/docs/mobile/limits.md) (forbidden patterns).
+   - **API** (`apps/api`): [`.agents/docs/api/AGENTS.md`](.agents/docs/api/AGENTS.md) (entry),
+     [`.agents/docs/api/architecture.md`](.agents/docs/api/architecture.md),
+     [`.agents/docs/api/stack.md`](.agents/docs/api/stack.md),
+     [`.agents/docs/api/flows.md`](.agents/docs/api/flows.md).
 3. **OpenCode Skill** `.opencode/skills/web-to-react-native/SKILL.md` — guides and validates
    Web-to-RN conversions. It **orients and validates, never replaces human decisions** and never
    overrides an ADR.
@@ -149,7 +149,7 @@ change via OTA; never publish to the wrong channel.
 - Forbidden in client code: private keys, keystores, DB credentials, admin tokens,
   `SENTRY_AUTH_TOKEN` (an EAS secret), OAuth `client_secret`. Never commit `.env`.
 - Never `console.log` sensitive backend payloads — use `safeLog` from
-  `@/shared/observability`. Full policy in [`.agents/secrets.md`](.agents/secrets.md).
+  `@/shared/observability`. Full policy in [`.agents/docs/secrets.md`](.agents/docs/secrets.md).
 
 ## AI directive (10 rules, ADR-0001)
 
@@ -171,16 +171,16 @@ change via OTA; never publish to the wrong channel.
 3. Use `LoadingState` / `EmptyState` / `ErrorState` for loading/empty/error states.
 4. Do not introduce secrets or sensitive logging.
 5. Do not silently contradict an ADR; if the architecture changes, propose a new ADR
-   (see [`.agents/decisions.md`](.agents/decisions.md)).
+   (see [`.agents/docs/decisions.md`](.agents/docs/decisions.md)).
 
 ## Getting started (quick reference)
 
-- Monorepo workspaces, scripts and CI: [`.agents/monorepo.md`](.agents/monorepo.md).
-- Choose the right environment: see [`.agents/mobile/architecture.md`](.agents/mobile/architecture.md).
-- Mobile stack, dependencies and scripts: [`.agents/mobile/stack.md`](.agents/mobile/stack.md).
-- Write mobile code per [`.agents/mobile/code-standards.md`](.agents/mobile/code-standards.md).
-- Key mobile flows (login, hydration, 401+refresh, build/OTA, logout): [`.agents/mobile/flows.md`](.agents/mobile/flows.md).
-- Forbidden patterns (mobile): [`.agents/mobile/limits.md`](.agents/mobile/limits.md).
-- API stack and flows: [`.agents/api/AGENTS.md`](.agents/api/AGENTS.md).
-- Keep code and docs in sync: [`.agents/mobile/maintenance.md`](.agents/mobile/maintenance.md).
+- Monorepo workspaces, scripts and CI: [`.agents/docs/monorepo.md`](.agents/docs/monorepo.md).
+- Choose the right environment: see [`.agents/docs/mobile/architecture.md`](.agents/docs/mobile/architecture.md).
+- Mobile stack, dependencies and scripts: [`.agents/docs/mobile/stack.md`](.agents/docs/mobile/stack.md).
+- Write mobile code per [`.agents/docs/mobile/code-standards.md`](.agents/docs/mobile/code-standards.md).
+- Key mobile flows (login, hydration, 401+refresh, build/OTA, logout): [`.agents/docs/mobile/flows.md`](.agents/docs/mobile/flows.md).
+- Forbidden patterns (mobile): [`.agents/docs/mobile/limits.md`](.agents/docs/mobile/limits.md).
+- API stack and flows: [`.agents/docs/api/AGENTS.md`](.agents/docs/api/AGENTS.md).
+- Keep code and docs in sync: [`.agents/docs/mobile/maintenance.md`](.agents/docs/mobile/maintenance.md).
 - App-specific instructions: `apps/mobile/AGENTS.md` and `apps/api/AGENTS.md` (point back here).

@@ -7,6 +7,7 @@
     "packages/*"
   ],
   "scripts": {
+    "prepare": "husky",
     "build:contracts": "npm run build --workspace=@base/contracts",
     "dev:mobile": "npm run build:contracts && npm run start --workspace=@base/mobile",
     "prepare:api": "npm run docker:up --workspace=@base/api && npm run prisma:deploy --workspace=@base/api",
@@ -26,6 +27,7 @@
   },
   "devDependencies": {
     "@types/react": "19.2.18",
+    "husky": "^9.1.7",
     "lightningcss": "1.30.1"
   }
 }
