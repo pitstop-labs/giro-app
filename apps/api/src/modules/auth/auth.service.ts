@@ -13,7 +13,8 @@ import {
 import type { LoginInput, LoginResponse } from "./auth.schema.js";
 import { verifyGoogleIdToken } from "./google-token.js";
 
-const DUMMY_PASSWORD_HASH = "$argon2id$v=19$m=65536,t=3,p=4$QIbu2OrWmFRJc62q/fobrw$IFFf6AfIU8SZ+cipNyht2R4St3QFDsamwlQpDkO3y/c";
+const DUMMY_PASSWORD_HASH =
+  "$argon2id$v=19$m=65536,t=3,p=4$QIbu2OrWmFRJc62q/fobrw$IFFf6AfIU8SZ+cipNyht2R4St3QFDsamwlQpDkO3y/c";
 
 export async function login(
   prisma: PrismaClient,
@@ -23,7 +24,10 @@ export async function login(
   const email = input.email.toLowerCase().trim();
   const user = await findUserByEmail(prisma, email);
 
-  const passwordValid = await argon2.verify(user?.passwordHash ?? DUMMY_PASSWORD_HASH, input.password);
+  const passwordValid = await argon2.verify(
+    user?.passwordHash ?? DUMMY_PASSWORD_HASH,
+    input.password,
+  );
   if (!user || !user.active || !passwordValid) {
     throw new UnauthorizedError("Invalid credentials", "INVALID_CREDENTIALS");
   }
@@ -64,18 +68,27 @@ function formatUser(user: {
 function createLoginSession(
   prisma: Pick<PrismaClient, "session">,
   jwt: { sign: (payload: object) => string },
-  user: { id: string; email: string; name: string; active: boolean; createdAt: Date; updatedAt: Date },
+  user: {
+    id: string;
+    email: string;
+    name: string;
+    active: boolean;
+    createdAt: Date;
+    updatedAt: Date;
+  },
 ) {
   const refreshToken = crypto.randomUUID();
   const refreshFamily = crypto.randomUUID();
   const env = getEnv();
   const expiresAt = new Date(Date.now() + env.JWT_REFRESH_TTL_DAYS * 24 * 60 * 60 * 1000);
 
-  return createSession(prisma, { userId: user.id, refreshToken, refreshFamily, expiresAt }).then(() => ({
-    accessToken: jwt.sign({ sub: user.id }),
-    refreshToken,
-    user: formatUser(user),
-  }));
+  return createSession(prisma, { userId: user.id, refreshToken, refreshFamily, expiresAt }).then(
+    () => ({
+      accessToken: jwt.sign({ sub: user.id }),
+      refreshToken,
+      user: formatUser(user),
+    }),
+  );
 }
 
 export async function loginWithGoogle(
@@ -93,7 +106,8 @@ export async function loginWithGoogle(
     return await prisma.$transaction(async (tx) => {
       const linked = await tx.user.findUnique({ where: { googleSub: identity.sub } });
       if (linked) {
-        if (!linked.active) throw new UnauthorizedError("Invalid Google credentials", "INVALID_GOOGLE_TOKEN");
+        if (!linked.active)
+          throw new UnauthorizedError("Invalid Google credentials", "INVALID_GOOGLE_TOKEN");
         return createLoginSession(tx, jwt, linked);
       }
 
@@ -104,26 +118,40 @@ export async function loginWithGoogle(
             email,
             name: identity.name?.trim() || email.split("@")[0]!,
             googleSub: identity.sub,
-            emailVerifiedAt: googleIsAuthoritative ? new Date() : null,
           },
         });
         return createLoginSession(tx, jwt, user);
       }
 
-      if (!existing.active) throw new UnauthorizedError("Invalid Google credentials", "INVALID_GOOGLE_TOKEN");
+      if (!existing.active)
+        throw new UnauthorizedError("Invalid Google credentials", "INVALID_GOOGLE_TOKEN");
       if (existing.googleSub || !existing.passwordHash || !googleIsAuthoritative) {
-        throw new ConflictError("Use the existing sign-in method for this account", "GOOGLE_ACCOUNT_LINK_REQUIRED");
+        throw new ConflictError(
+          "Use the existing sign-in method for this account",
+          "GOOGLE_ACCOUNT_LINK_REQUIRED",
+        );
       }
 
       const converted = await tx.user.updateMany({
-        where: { id: existing.id, active: true, googleSub: null, passwordHash: existing.passwordHash },
+        where: {
+          id: existing.id,
+          active: true,
+          googleSub: null,
+          passwordHash: existing.passwordHash,
+        },
         data: { googleSub: identity.sub, passwordHash: null, emailVerifiedAt: new Date() },
       });
       if (converted.count === 0) {
-        throw new ConflictError("Use the existing sign-in method for this account", "GOOGLE_ACCOUNT_LINK_REQUIRED");
+        throw new ConflictError(
+          "Use the existing sign-in method for this account",
+          "GOOGLE_ACCOUNT_LINK_REQUIRED",
+        );
       }
 
-      await tx.session.updateMany({ where: { userId: existing.id, revokedAt: null }, data: { revokedAt: new Date() } });
+      await tx.session.updateMany({
+        where: { userId: existing.id, revokedAt: null },
+        data: { revokedAt: new Date() },
+      });
       return createLoginSession(tx, jwt, existing);
     });
   } catch (error) {
@@ -132,7 +160,10 @@ export async function loginWithGoogle(
 
     const linked = await findUserByGoogleSub(prisma, identity.sub);
     if (!linked || !linked.active) {
-      throw new ConflictError("Use the existing sign-in method for this account", "GOOGLE_ACCOUNT_LINK_REQUIRED");
+      throw new ConflictError(
+        "Use the existing sign-in method for this account",
+        "GOOGLE_ACCOUNT_LINK_REQUIRED",
+      );
     }
     return createLoginSession(prisma, jwt, linked);
   }
