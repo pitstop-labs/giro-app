@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 
 describe("infra readiness", () => {
   it("GET /ready returns expected shape", async () => {
-    const { buildApp } = await import("../src/app/build-app.js");
+    const { buildApp } = await import("./build-app.js");
     const app = await buildApp();
     const res = await app.inject({ method: "GET", url: "/ready" });
     expect(res.statusCode).toBeOneOf([200, 503]);
