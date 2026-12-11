@@ -1,6 +1,6 @@
-import { ScrollView } from 'react-native';
+import { ScrollView, View } from 'react-native';
 
-import { Button, Text } from '@/shared/design-system';
+import { Button, Text, Icons } from '@/shared/design-system';
 import { ControlledTextField, Form } from '@/shared/components/form';
 
 import { GoogleSignInButton } from '../../components/GoogleSignInButton';
@@ -55,16 +55,19 @@ export function LoginScreen() {
       </Form>
       {isGoogleSignInConfigured() ? (
         <>
-          <GoogleSignInButton
-            style={{ marginTop: 16, alignSelf: 'center' }}
-            colorScheme="light"
-            size="standard"
-            signInBehavior="none"
+          <Button
             loading={googleLogin.isLoading}
             disabled={isLoading || googleLogin.isLoading}
             accessibilityLabel="Entrar com Google"
             onPress={() => void googleLogin.signInWithGoogle()}
-          />
+            className="mt-4 bg-red-600 active:bg-red-700"
+          >
+            <View className="flex-row justify-center items-center gap-2">
+              <Icons.AntDesign name="google" size={24} color="white" />
+              <Text className="text-white">Entrar com Google</Text>
+            </View>
+          </Button>
+
           {googleLogin.error ? (
             <Text variant="caption" className="mt-2 text-center text-red-600">
               {googleLogin.error}
