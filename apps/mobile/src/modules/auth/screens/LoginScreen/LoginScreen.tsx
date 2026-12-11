@@ -3,7 +3,6 @@ import { ScrollView, View } from 'react-native';
 import { Button, Text, Icons } from '@/shared/design-system';
 import { ControlledTextField, Form } from '@/shared/components/form';
 
-import { GoogleSignInButton } from '../../components/GoogleSignInButton';
 import { useGoogleLogin, useLoginForm } from '../../hooks';
 import { isGoogleSignInConfigured } from '../../bootstrap';
 
