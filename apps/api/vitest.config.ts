@@ -12,7 +12,7 @@ export default defineConfig({
       PORT: "3001",
       HOST: "127.0.0.1",
       DATABASE_URL: process.env.TEST_DATABASE_URL ?? "postgresql://base:base_password@localhost:5433/base_test",
-      REDIS_URL: "redis://:redis_password@localhost:6380",
+      REDIS_URL: process.env.TEST_REDIS_URL ?? "redis://:redis_password@localhost:6380",
       JWT_ACCESS_SECRET: "test-access-secret-for-testing-minimum-length-32",
       JWT_REFRESH_SECRET: "test-refresh-secret-for-testing-minimum-length-32",
       CORS_ORIGIN: "http://localhost:5173",

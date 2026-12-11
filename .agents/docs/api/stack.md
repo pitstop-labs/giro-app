@@ -30,7 +30,7 @@ Dev: `@eslint/js`, `typescript-eslint`, `eslint`, `prettier`, `prisma`, `tsx`, `
 ## Scripts (run inside `apps/api`)
 
 `npm run dev` (tsx watch) · `npm run build` (tsc) · `npm start` · `npm test` (vitest) ·
-`npm run test:ci` (só smoke/unit, sem infra) · `npm run test:watch` · `npm run lint` ·
+`npm run test:ci` (todos os testes Vitest) · `npm run test:watch` · `npm run lint` ·
 `npm run type-check` · `npm run validate` (= lint → type-check → test) ·
 `npm run prisma:generate|migrate|deploy|studio` · `npm run docker:up|down`.
 
@@ -39,9 +39,10 @@ aplica migrations pendentes. `npm run dev:api` chama essa preparação automatic
 
 ## CI (`test:ci`)
 
-O CI roda apenas smoke/unit (não exige Docker): `smoke`, `infra`, `security-baseline`, `env`,
-`errors`. Os testes de integração (`auth`, `users`) exigem Postgres/Redis locais via
-`npm run prepare:api` na raiz (ou `docker compose up -d` dentro de `apps/api`).
+O CI roda todos os arquivos descobertos pelo Vitest. O job da API inicia Postgres e Redis
+descartáveis e aplica `prisma migrate deploy` antes dos testes; localmente, os testes de
+integração (`auth`, `users`) exigem Postgres/Redis via `npm run prepare:api` na raiz (ou
+`docker compose up -d` dentro de `apps/api`).
 
 ## Infraestrutura local (Docker)
 
