@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { UnauthorizedError } from "../src/shared/errors/app-error.js";
-import { login, refreshAccessToken } from "../src/modules/auth/auth.service.js";
-import { findUserByEmail } from "../src/modules/users/users.repository.js";
-import { createSession, findSessionByRefreshToken, revokeFamily, revokeSessionIfActive } from "../src/modules/auth/session.repository.js";
+import { findUserByEmail } from "../users";
+import { login, refreshAccessToken } from "./auth.service";
+import { UnauthorizedError } from "../../shared";
+import { createSession, findSessionByRefreshToken, revokeFamily, revokeSessionIfActive } from "./session.repository";
 
 const { verify } = vi.hoisted(() => ({ verify: vi.fn().mockResolvedValue(true) }));
 
