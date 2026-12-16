@@ -67,6 +67,7 @@ erDiagram
         text nickname "NULL"
         text license_plate "NULL"
         text photo_storage_key "NULL"
+        boolean is_main
         timestamptz created_at
         timestamptz updated_at
     }
@@ -103,6 +104,7 @@ erDiagram
         uuid vehicle_id FK
         integer odometer_km
         numeric price_per_liter
+        date refueled_on
         numeric amount
         numeric liters
         text observation "NULL"
