@@ -57,8 +57,8 @@ Três jobs:
 
 1. **secret-scanning** — Gitleaks (todos).
 2. **mobile** — `apps/mobile`: lint → typecheck → tests.
-3. **api** — `apps/api`: `prisma generate` → lint → type-check → `test:ci` (smoke/unit, **sem**
-   Docker).
+3. **api** — `apps/api`: Postgres/Redis services → `prisma generate` → lint → type-check →
+   migrations → `test:ci` (todos os testes Vitest).
 
 Ambos os jobs instalam na raiz (`npm ci --legacy-peer-deps`, `working-directory: .`) usando o
 `package-lock.json` da raiz como `cache-dependency-path`.

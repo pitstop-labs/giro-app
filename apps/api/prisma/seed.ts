@@ -35,7 +35,7 @@ export async function seedTestUser(prisma: Pick<PrismaClient, "user">, env: Seed
     create: {
       email,
       name: "Usuário de teste",
-      password: await argon2.hash(password),
+      passwordHash: await argon2.hash(password),
     },
   });
 }

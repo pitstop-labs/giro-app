@@ -13,6 +13,7 @@ to the code under `apps/mobile/src/`; nothing is invented.
 |---|---|
 | [`architecture.md`](./architecture.md) | How code is organized: modules, `shared`, layers, dependency direction, state, navigation, lists, environments (with diagrams) |
 | [`stack.md`](./stack.md) | Full stack, key dependencies and scripts (React Native, Expo SDK 57, tooling) |
+| [`google-login-environments.md`](./google-login-environments.md) | Configurar os clientes OAuth Google, EAS e API por ambiente |
 | [`code-standards.md`](./code-standards.md) | How to write code: conventions, naming, imports, module organization, layer prohibitions, forms/queries/mutations, Clean Code (React/React Native) |
 | [`secrets.md`](./secrets.md) | Secret handling on the client: what may enter the bundle, SecureStore, safe logging and sanitizers |
 | [`flows.md`](./flows.md) | Key flows in Mermaid: login/hydration, 401+refresh single-flight, build/OTA, logout |

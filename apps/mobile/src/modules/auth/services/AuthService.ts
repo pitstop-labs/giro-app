@@ -11,6 +11,10 @@ export const AuthService = {
     return apiClient.post<AuthTokens>(`${authPath}/login`, credentials, { signal });
   },
 
+  googleLogin(idToken: string): Promise<AuthTokens> {
+    return apiClient.post<AuthTokens>(`${authPath}/google`, { idToken });
+  },
+
   refresh(refreshToken?: string): Promise<AuthTokens> {
     return apiClient.post<AuthTokens>(
       `${authPath}/refresh`,

@@ -8,13 +8,17 @@ datasource db {
 }
 
 model User {
-  id        String   @id @default(uuid())
+  id        String   @id @default(uuid()) @db.Uuid
   email     String   @unique
+  googleSub String?  @unique @map("google_sub")
+  phone     String?  @unique
   name      String
-  password  String
+  passwordHash String? @map("password_hash")
   active    Boolean  @default(true)
-  createdAt DateTime @default(now()) @map("created_at")
-  updatedAt DateTime @updatedAt @map("updated_at")
+  emailVerifiedAt DateTime? @map("email_verified_at") @db.Timestamptz(6)
+  phoneVerifiedAt DateTime? @map("phone_verified_at") @db.Timestamptz(6)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
 
   sessions Session[]
 
@@ -22,13 +26,13 @@ model User {
 }
 
 model Session {
-  id             String   @id @default(uuid())
-  userId         String   @map("user_id")
+  id             String   @id @default(uuid()) @db.Uuid
+  userId         String   @db.Uuid @map("user_id")
   refreshTokenHash String   @map("refresh_token_hash")
   refreshFamily  String   @map("refresh_family")
-  expiresAt      DateTime @map("expires_at")
-  revokedAt      DateTime? @map("revoked_at")
-  createdAt      DateTime @default(now()) @map("created_at")
+  expiresAt      DateTime @map("expires_at") @db.Timestamptz(6)
+  revokedAt      DateTime? @map("revoked_at") @db.Timestamptz(6)
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 

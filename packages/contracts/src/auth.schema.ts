@@ -7,6 +7,12 @@ export const loginInputSchema = z.object({
   password: z.string().min(1, "Informe sua senha").max(128),
 });
 
+export const googleLoginInputSchema = z.object({
+  idToken: z.string().min(1).max(8192),
+});
+
+export type GoogleLoginInput = z.infer<typeof googleLoginInputSchema>;
+
 export type LoginInput = z.infer<typeof loginInputSchema>;
 
 export const refreshInputSchema = z

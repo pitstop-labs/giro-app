@@ -44,18 +44,19 @@ migrations pendentes. `npm run dev:api` executa essa preparação automaticament
 - [`AGENTS.md`](AGENTS.md) — entry point para agentes de IA e regras globais do monorepo.
 - `.agents/monorepo.md` — workspaces, scripts root e CI.
 - `.agents/decisions.md` + `.agents/adrs/` — ADRs (fonte de verdade; em conflito, a ADR vence).
+- `.agents/mobile/google-login-environments.md` — configuração OAuth Google para cada ambiente.
 - `apps/mobile/README.md` e `apps/api/README.md` — guias de cada app.
 
 ## Identidade e configuração do Giro
 
 O projeto mantém os workspaces `@base/mobile`, `@base/api` e `@base/contracts`, conforme o padrão
-do monorepo. Os identificadores genéricos de build e integração ainda precisam ser configurados
-para os ambientes do Giro antes de gerar builds ou publicar:
+do monorepo. Os identificadores do app já têm defaults para development, preview e production;
+configure os endpoints e integrações de cada ambiente antes de gerar builds ou publicar:
 
 | Onde | Configuração atual | Próximo passo |
 |---|---|---|
-| `apps/mobile/app.config.ts` e `apps/mobile/eas.json` | nome `Giro`, slug/scheme `giro`; bundle padrão `com.baseweb.mobile`; URLs de preview e produção são placeholders | Definir o bundle ID e URLs dos ambientes do Giro |
-| `apps/mobile/app.config.ts` | `PLACEHOLDER_EAS_PROJECT_ID`, `PLACEHOLDER_ORG`, `PLACEHOLDER_PROJECT` | Vincular o projeto EAS e configurar a integração Sentry, se usada |
+| `apps/mobile/app.config.ts` e `apps/mobile/eas.json` | nome `Giro`, slug/scheme `giro`; base padrão `com.pitstoplabs.giroapp`; URLs de preview e produção são placeholders | Definir URLs de preview e produção |
+| `apps/mobile/app.config.ts` | projeto EAS vinculado a `@pitstoplabs/giro`; `PLACEHOLDER_ORG` e `PLACEHOLDER_PROJECT` para Sentry | Configurar Sentry, se usada |
 | `apps/api/.env` | conexão local usa Postgres e Redis; segredos JWT precisam ser definidos | Criar `.env` a partir de `.env.example` e gerar segredos locais |
 | `apps/api/docker-compose.yml` | containers, usuário e banco usam `base` | Ajustar apenas se houver colisão com outros ambientes locais |
 

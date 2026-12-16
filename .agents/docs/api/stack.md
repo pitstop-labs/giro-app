@@ -30,7 +30,7 @@ Dev: `@eslint/js`, `typescript-eslint`, `eslint`, `prettier`, `prisma`, `tsx`, `
 ## Scripts (run inside `apps/api`)
 
 `npm run dev` (tsx watch) · `npm run build` (tsc) · `npm start` · `npm test` (vitest) ·
-`npm run test:ci` (só smoke/unit, sem infra) · `npm run test:watch` · `npm run lint` ·
+`npm run test:ci` (todos os testes Vitest) · `npm run test:watch` · `npm run lint` ·
 `npm run type-check` · `npm run validate` (= lint → type-check → test) ·
 `npm run prisma:generate|migrate|deploy|studio` · `npm run docker:up|down`.
 
@@ -39,10 +39,10 @@ aplica migrations pendentes. `npm run dev:api` chama essa preparação automatic
 
 ## CI (`test:ci`)
 
-O CI roda apenas smoke/unit (não exige Docker): `src/app/smoke.test.ts`, `src/app/infra.test.ts`,
-`src/app/security-baseline.test.ts`, `src/config/env.test.ts` e
-`src/shared/errors/errors.test.ts`. Os testes de integração (`auth`, `users`) exigem Postgres/Redis locais via
-`npm run prepare:api` na raiz (ou `docker compose up -d` dentro de `apps/api`).
+O CI roda todos os arquivos descobertos pelo Vitest. O job da API inicia Postgres e Redis
+descartáveis e aplica `prisma migrate deploy` antes dos testes; localmente, os testes de
+integração (`auth`, `users`) exigem Postgres/Redis via `npm run prepare:api` na raiz (ou
+`docker compose up -d` dentro de `apps/api`).
 
 ## Infraestrutura local (Docker)
 
@@ -61,7 +61,9 @@ Interface com o ambiente de teste: `DATABASE_URL` aponta para `…@localhost:543
 `NODE_ENV` (required), `PORT`, `HOST`, `DATABASE_URL`, `REDIS_URL`, `JWT_ACCESS_SECRET` (min 32),
 `JWT_REFRESH_SECRET` (min 32), `JWT_ACCESS_TTL` (15m), `JWT_REFRESH_TTL_DAYS` (7),
 `AUTH_LOGIN_IDENTIFIER_MAX`, `AUTH_LOGIN_IDENTIFIER_WINDOW_MS`, `CORS_ORIGIN`,
-`SESSION_CLEANUP_CRON`, `LOG_LEVEL`. Production requires HTTPS origin and non-placeholder JWT secrets.
+`GOOGLE_OAUTH_CLIENT_IDS` (comma-separated OAuth client IDs accepted as ID-token audiences),
+`SESSION_CLEANUP_CRON`, `LOG_LEVEL`. Google login returns 503 when no audience is configured;
+password login remains available. Production requires HTTPS origin and non-placeholder JWT secrets.
 Template público em `.env.example`.
 
 ## E2E

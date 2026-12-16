@@ -1,0 +1,8 @@
+#!/bin/sh
+branch="$(git rev-parse --abbrev-ref HEAD)"
+
+if [ "$branch" = "main" ]; then
+  echo "❌ Erro: Commits diretos na main não são permitidos neste repositório!"
+  echo "Por favor, crie uma branch e abra um Pull Request."
+  exit 1
+fi

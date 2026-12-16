@@ -8,10 +8,10 @@ Este documento descreve como gerar e distribuir builds dos ambientes **Developme
 
 1. **Expo CLI / EAS CLI** — `npm i -g eas-cli` (ou use `npx eas-cli`).
 2. **Login Expo**: `eas login` (conta com acesso ao projeto).
-3. **Criar/vincular projeto**: `eas init` — preenche `EAS_PROJECT_ID` e o `updates.url` no `app.config.ts` (substitua o placeholder `PLACEHOLDER_EAS_PROJECT_ID`).
+3. **Vincular projeto**: o projeto EAS e o `updates.url` são configurados em `app.config.ts`; se usar outro projeto, atualize `extra.eas.projectId` e `updates.url` juntos.
 4. **Credenciais de assinatura**: `eas credentials` — gerencia Apple (provisioning/certificados) e Android (keystore). Rode antes do primeiro build de cada plataforma.
 5. **Secrets EAS** (opcionais, públicos não precisam): `eas secret:create --name SENTRY_AUTH_TOKEN --value ...`.
-6. **`APP_BUNDLE_IDENTIFIER_BASE`** — reverse-domain base (ex.: `com.acme.mobile`). Pode ir em `.env.local` (local) ou como variável por profile no `eas.json`.
+6. **`APP_BUNDLE_IDENTIFIER_BASE`** — override opcional da base reverse-domain. O padrão do Giro é `com.pitstoplabs.giroapp`; os sufixos `.dev` e `.preview` são aplicados automaticamente. Pode ir em `.env.local` (local) ou como variável por profile no `eas.json`.
 
 ## Perfis (definidos em `eas.json`)
 
@@ -102,7 +102,7 @@ eas update --channel production --message "..."
 
 - [ ] `eas login` e projeto vinculado (`eas init`)
 - [ ] Credenciais de assinatura configuradas (`eas credentials`)
-- [ ] `APP_BUNDLE_IDENTIFIER_BASE` definido
+- [ ] Identificadores Expo conferidos (base padrão ou override)
 - [ ] Builds de dev, preview e production validados por plataforma
 - [ ] TestFlight / Play Internal Testing publicados no fluxo preview
 - [ ] Publicação production (`--auto-submit`) executada

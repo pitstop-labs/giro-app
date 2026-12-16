@@ -74,8 +74,9 @@
 | Preview | `preview` | `preview` | internal | configured base + `.preview` |
 | Production | `production` | `production` | store | configured base |
 
-- `APP_BUNDLE_IDENTIFIER_BASE` (still defaults to `com.baseweb.mobile`) resolves these identifiers;
-  set it to the Giro bundle base before distribution builds.
+- `APP_BUNDLE_IDENTIFIER_BASE` (optional override; default `com.pitstoplabs.giroapp`) resolves
+  these identifiers. Without an override: `com.pitstoplabs.giroapp.dev`,
+  `com.pitstoplabs.giroapp.preview` and `com.pitstoplabs.giroapp`.
 - `runtimeVersion: { policy: 'fingerprint' }`: a native change requires a **new build**;
   JS/assets ship as **OTA** on their channel. Channels are isolated.
 - `EXPO_PUBLIC_ENV` resolves the active environment.

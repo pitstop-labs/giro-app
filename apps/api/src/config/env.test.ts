@@ -56,4 +56,18 @@ describe("env", () => {
     }).success).toBe(true);
     expect(envSchema.safeParse({ ...base, NODE_ENV: undefined }).success).toBe(false);
   });
+
+  it("parses optional Google OAuth audiences without a client secret", () => {
+    const base = {
+      NODE_ENV: "test",
+      DATABASE_URL: "postgresql://test:test@localhost:5432/test",
+      REDIS_URL: "redis://localhost:6379",
+      JWT_ACCESS_SECRET: "a".repeat(40),
+      JWT_REFRESH_SECRET: "b".repeat(40),
+    };
+
+    expect(envSchema.parse(base).GOOGLE_OAUTH_CLIENT_IDS).toEqual([]);
+    expect(envSchema.parse({ ...base, GOOGLE_OAUTH_CLIENT_IDS: "web.apps.example, preview.apps.example" })
+      .GOOGLE_OAUTH_CLIENT_IDS).toEqual(["web.apps.example", "preview.apps.example"]);
+  });
 });

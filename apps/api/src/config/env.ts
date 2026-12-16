@@ -14,6 +14,9 @@ export const envSchema = z.object({
   JWT_REFRESH_TTL_DAYS: z.coerce.number().int().positive().default(7),
   AUTH_LOGIN_IDENTIFIER_MAX: z.coerce.number().int().positive().default(5),
   AUTH_LOGIN_IDENTIFIER_WINDOW_MS: z.coerce.number().int().positive().default(900_000),
+  GOOGLE_OAUTH_CLIENT_IDS: z.string().optional().transform((value) =>
+    value?.split(",").map((id) => id.trim()).filter(Boolean) ?? [],
+  ),
 
   CORS_ORIGIN: z.string().url().default("http://localhost:5173"),
 

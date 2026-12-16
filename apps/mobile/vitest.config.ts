@@ -17,6 +17,7 @@ export default defineConfig({
       'expo-constants': path.resolve(__dirname, 'src/test/mocks/expo-constants.ts'),
       '@sentry/react-native': path.resolve(__dirname, 'src/test/mocks/sentry-react-native.ts'),
       'react-native': path.resolve(__dirname, 'src/test/mocks/react-native.ts'),
+      'react-native-nitro-google-signin': path.resolve(__dirname, 'src/test/mocks/react-native-nitro-google-signin.ts'),
     },
   },
   esbuild: {

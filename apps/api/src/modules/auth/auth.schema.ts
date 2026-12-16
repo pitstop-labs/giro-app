@@ -2,6 +2,7 @@ import { z } from "zod";
 
 export {
   loginInputSchema,
+  googleLoginInputSchema,
   loginResponseSchema,
   meResponseSchema,
   refreshInputSchema,
@@ -10,6 +11,7 @@ export {
 
 export type {
   LoginInput,
+  GoogleLoginInput,
   LoginResponse,
   RefreshInput,
   RefreshTokenResponse,
