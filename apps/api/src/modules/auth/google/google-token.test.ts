@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { verifyGoogleIdToken } from "./google-token";
+import { verifyGoogleIdToken } from "./google-token.js";
 
 describe("verifyGoogleIdToken", () => {
   it("rejects a malformed or unsigned ID token", async () => {

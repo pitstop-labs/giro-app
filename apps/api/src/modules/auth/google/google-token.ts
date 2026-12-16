@@ -1,6 +1,6 @@
 import { OAuth2Client } from "google-auth-library";
-import { getEnv } from "../../config/env.js";
-import { AppError } from "../../shared/errors/app-error.js";
+import { getEnv } from "../../../config/env.js";
+import { AppError } from "../../../shared/errors/app-error.js";
 
 const client = new OAuth2Client();
 

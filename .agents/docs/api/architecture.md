@@ -25,7 +25,13 @@ apps/api/
 │   │   ├── cookie|cors|error-handler|helmet|jwt|prisma|rate-limit|redis|swagger.ts
 │   │   └── index.ts       # barrel (init*)
 │   ├── modules/
-│   │   ├── auth/          # rotas/schemas/service/controller/repository + guard
+│   │   ├── auth/          # autenticação, organizada por fluxo quando há coesão suficiente
+│   │   │   ├── login/     # login por senha e seus testes de serviço
+│   │   │   ├── google/    # login Google, verificação do token e testes
+│   │   │   ├── session/   # sessão, refresh/logout, persistência e testes
+│   │   │   ├── profile/   # consulta do perfil autenticado
+│   │   │   ├── auth.route.ts / auth.controller.ts / auth.schema.ts / auth.guard.ts
+│   │   │   └── index.ts   # entrada pública do módulo
 │   │   ├── users/         # rotas/schemas/service/controller/repository
 │   │   └── index.ts       # barrel (initUsersRoutes, initAuthRoutes)
 │   └── shared/
@@ -35,7 +41,7 @@ apps/api/
 │       └── index.ts       # barrel
 └── prisma/                # schema.prisma + migrations + seed + seed.test.ts (teste colocalizado)
 
-Os testes Vitest de cada domínio ficam junto ao código em `src/` (por exemplo, `modules/auth/*.test.ts`, `app/*.test.ts` e `shared/errors/*.test.ts`).
+Os testes Vitest ficam junto ao código em `src/`. Testes de um fluxo ficam na pasta daquele fluxo; testes de integração que atravessam vários fluxos podem ficar na raiz do módulo (por exemplo, `modules/auth/auth.test.ts`).
 ```
 
 ## Composition root (`buildApp`)
@@ -59,13 +65,28 @@ Seguindo o mesmo espírito do mobile, cada módulo separa responsabilidades:
 |---|---|---|
 | `*.route.ts` | Registrar rotas (`.route(...)`) e aplicar `preHandler`/guards | Lógica de negócio |
 | `*.schema.ts` | Schemas Zod de input/response | — |
-| `*.controller.ts` | Handlers HTTP: extrair input, chamar service, responder (seta cookie) | Regras de domínio |
-| `*.service.ts` | Regras de negócio e orquestração (argon2, rotação de token) | Importar componentes/HTTP |
+| `*.controller.ts` | Handlers HTTP: extrair input, chamar o serviço do fluxo, responder (seta cookie) | Regras de domínio |
+| `*.service.ts` | Regras de negócio e orquestração do fluxo (argon2, rotação de token) | Importar componentes/HTTP |
 | `*.repository.ts` | Acesso a dados via Prisma | — |
 | `*.guard.ts` | Verificação de autenticação (`preHandler`) | — |
 
-Direção de dependência nas rotas: `route → controller → service → repository` (schemas/guard
-compartilhados). `src/shared` não importa de módulos.
+Direção de dependência: `route → controller → serviço do fluxo → repository` (schemas/guard
+consultados na borda HTTP). A rota do módulo pode registrar vários fluxos; cada serviço fica junto
+do fluxo quando isso ajuda a localizar uma capacidade coesa. `src/shared` não importa de módulos.
+
+### Como decidir a organização de um módulo
+
+A pasta do módulo representa um domínio de produto; subpastas representam capacidades coesas desse
+domínio, não camadas técnicas globais. Comece com os arquivos do módulo no mesmo nível enquanto
+forem poucos e fáceis de localizar. Quando surgirem fluxos distintos com implementação e testes
+próprios — por exemplo, login por senha, login Google e ciclo de sessão — agrupe cada fluxo em uma
+subpasta e mantenha suas camadas próximas (`service`, `repository` e testes quando existirem).
+
+Mantenha na raiz do módulo os pontos compartilhados entre fluxos e a composição HTTP comum, como
+schemas compartilhados, guard, controller/rotas de entrada e barrel público. Não crie subpastas
+para cada arquivo nem pastas `services/`, `repositories/` ou `tests/` que separem o mesmo fluxo em
+camadas distantes. Extraia uma capacidade compartilhada apenas quando houver uso concreto por mais
+de um fluxo; não antecipe futuras divisões.
 
 ## Infraestrutura
 
