@@ -47,6 +47,20 @@ if (user) {
 }
 ```
 
+## Cyclomatic complexity
+
+- Keep each function's cyclomatic complexity at **10 or below** as a review guideline. When it is
+  higher, simplify branching or split the function along meaningful responsibilities; do not split
+  mechanically into helpers that hide the flow.
+- Count decisions (`if`/`else if`, loops, `case`, `catch`, and conditional/logical branches) as
+  complexity: each independent path increases the number of paths that must be understood and
+  covered. Prefer guard clauses and straightforward data-driven mappings where they clarify intent.
+- Treat 10 as a signal for review, not a reason to weaken validation, authorization, error handling,
+  or edge-case behavior. If the function must remain above the guideline, document why and cover
+  its branches with focused tests.
+- This is a review rule; the current lint configuration does not enforce a cyclomatic-complexity
+  threshold.
+
 ## Parameters and destructuring
 
 - **Use objects as parameters** with descriptive, named members

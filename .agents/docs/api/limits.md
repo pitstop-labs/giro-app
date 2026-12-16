@@ -1,45 +1,45 @@
-# Limites e Anti-Patterns da API (`apps/api`) — Contexto para IA
+# API Limits and Anti-Patterns (`apps/api`)
 
-> Lista de padrões **proibidos** específicos da API. Em conflito com uma ADR, **a ADR vence**.
+> List of API-specific **forbidden** patterns. ADRs prevail in any conflict.
 
-## Segredos e ambiente
+## Secrets and environment
 
-- ❌ Commitar `.env`, `.env.test`, `.env.production` ou credenciais reais.
-- ❌ Colocar `JWT_ACCESS_SECRET`/`JWT_REFRESH_SECRET` no código; vêm só do ambiente.
-- ❌ Ter valores reais em `.env.example` (deve ser template com placeholders).
-- ❌ Hardcodar `DATABASE_URL`/`REDIS_URL` de produção no source ou nos testes.
+- ❌ Commit `.env`, `.env.test`, `.env.production`, or real credentials.
+- ❌ Put `JWT_ACCESS_SECRET`/`JWT_REFRESH_SECRET` in code; load them only from the environment.
+- ❌ Put real values in `.env.example`; it must be a placeholder template.
+- ❌ Hardcode production `DATABASE_URL`/`REDIS_URL` in source or tests.
 
 ## Logging
 
-- ❌ Logar payloads de login/refresh, senhas ou headers de autorização crus.
-- ❌ `console.log`/`console.debug` com dados sensíveis do backend; usar pino com redact
+- ❌ Log login/refresh payloads, passwords, or raw authorization headers.
+- ❌ Use `console.log`/`console.debug` for sensitive backend data; use pino redaction
   (`authorization`, `cookie`, `token`, `password`, `secret`).
-- ❌ Redaction incompleto que deixe vazar `refresh_token`/`access_token` em log.
+- ❌ Use incomplete redaction that leaks `refresh_token`/`access_token` in logs.
 
-## Arquitetura
+## Architecture
 
-- ❌ Lógica de negócio em `*.route.ts` ou `*.controller.ts` (fica em `*.service.ts`).
-- ❌ `shared` importar de `modules`.
-- ❌ Acesso direto ao banco fora de `*.repository.ts` (salvo onde já existir padrão).
-- ❌ Sem `export default` (só named exports); barrer `index.ts` por pasta que exporta.
-- ❌ Mover código para `shared` por reuso especulativo (só com ≥ 2 consumidores ou infra
-  transversal).
+- ❌ Put business logic in `*.route.ts` or `*.controller.ts` (it belongs in `*.service.ts`).
+- ❌ Import modules from `shared`.
+- ❌ Access the database outside `*.repository.ts` unless an established pattern requires it.
+- ❌ Use `export default` (named exports only); add an `index.ts` barrel to folders that export files.
+- ❌ Move code to `shared` for speculative reuse (promote only with at least two consumers or for
+  cross-cutting infrastructure).
 
-## Autenticação / tokens
+## Authentication / tokens
 
-- ❌ Persistir refresh tokens em claro; PostgreSQL guarda somente SHA-256 e o transporte usa
-  cookie httpOnly no web ou body no native.
-- ❌ Não aplicar `authGuard` em rotas que exijam autenticação.
-- ❌ Ignorar detecção de reuse (revogação da família) ao implementar refresh.
+- ❌ Persist refresh tokens in plaintext; PostgreSQL stores only SHA-256 hashes and transport uses
+  an httpOnly cookie on web or request body on native.
+- ❌ Omit `authGuard` from routes that require authentication.
+- ❌ Ignore reuse detection (family revocation) when implementing refresh.
 
-## Infra e testes
+## Infrastructure and tests
 
-- ❌ Rodar `npm test` esperando passar sem `docker compose up` para os testes de integração
-  (`auth`/`users`); smoke/unit (`test:ci`) não exigem infra.
-- ❌ Não gerar o Prisma client (`prisma:generate`) após mudança no schema → type-check quebra.
-- ❌ Apontar `REDIS_URL` dos testes para porta errada (usar `redis://:redis_password@localhost:6380`).
+- ❌ Expect `npm test` to pass without `docker compose up` for integration tests (`auth`/`users`);
+  smoke/unit tests (`test:ci`) do not require infrastructure.
+- ❌ Skip generating the Prisma client (`prisma:generate`) after schema changes; type-check will fail.
+- ❌ Point test `REDIS_URL` at the wrong port; use `redis://:redis_password@localhost:6380`.
 
-## Fluxo de trabalho
+## Workflow
 
-- Manter `cd apps/api && npm run validate` verde (lint → type-check → test) antes de concluir.
-- Mudança de arquitetura → proponha nova ADR (ver [`decisions.md`](../decisions.md)).
+- Keep `cd apps/api && npm run validate` green (lint → type-check → test) before completion.
+- For architecture changes, propose a new ADR (see [`decisions.md`](../decisions.md)).

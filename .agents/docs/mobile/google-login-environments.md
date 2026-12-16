@@ -1,116 +1,114 @@
-# Configurar login Google por ambiente
+# Configure Google Login by Environment
 
-Este guia orienta a configuração de OAuth para development, preview e production. Os IDs OAuth
-são públicos e podem ser incluídos no app; `client_secret`, chaves de assinatura e credenciais
-privadas nunca podem ser incluídos no app ou neste documento.
+This guide covers OAuth configuration for development, preview, and production. OAuth IDs are
+public and may be included in the app; `client_secret`, signing keys, and private credentials must
+never be included in the app or this document.
 
-## Identificadores do Giro
+## Giro identifiers
 
-O `apps/mobile/app.config.ts` deriva o package Android e o Bundle ID iOS da variável
-`APP_BUNDLE_IDENTIFIER_BASE` (padrão `com.pitstoplabs.giroapp`):
+`apps/mobile/app.config.ts` derives the Android package and iOS Bundle ID from
+`APP_BUNDLE_IDENTIFIER_BASE` (default `com.pitstoplabs.giroapp`):
 
-| EAS profile | Ambiente | Package Android / Bundle ID iOS |
+| EAS profile | Environment | Android package / iOS Bundle ID |
 |---|---|---|
-| `development` e `development-simulator` | `development` | `com.pitstoplabs.giroapp.dev` |
+| `development` and `development-simulator` | `development` | `com.pitstoplabs.giroapp.dev` |
 | `preview` | `preview` | `com.pitstoplabs.giroapp.preview` |
 | `production` | `production` | `com.pitstoplabs.giroapp` |
 
-Se `APP_BUNDLE_IDENTIFIER_BASE` for alterado, recalcule esses três identificadores e atualize
-os clientes OAuth correspondentes antes do próximo build.
+If `APP_BUNDLE_IDENTIFIER_BASE` changes, recalculate these three identifiers and update the
+corresponding OAuth clients before the next build.
 
-## 1. Criar os clientes no Google Auth Platform
+## 1. Create clients in Google Auth Platform
 
-Use o projeto Google Cloud escolhido para o ambiente. É possível registrar nele clientes para
-mais de um ambiente; mantenha anotado a qual ambiente pertence cada cliente.
+Use the Google Cloud project selected for the environment. A project can contain clients for more
+than one environment; record which environment each client belongs to.
 
-1. Configure Branding e Audience. Enquanto a audiência estiver em modo de teste, adicione como
-   usuários de teste todas as contas Google usadas na validação.
-2. Crie um cliente OAuth **Web** para obter o ID usado pelo app ao solicitar o ID token e pela
-   API para validar esse token.
-3. Crie um cliente OAuth **Android** para cada combinação de package e certificado de assinatura.
-   O package vem da tabela acima. Obtenha o SHA-1 da credencial EAS que assina aquele build
-   (development, preview ou production); não use o SHA-1 de outra credencial, nem baixe ou exponha
-   a chave privada.
-4. Crie um cliente OAuth **iOS** para cada Bundle ID da tabela acima. O cliente de development
-   precisa corresponder a `com.pitstoplabs.giroapp.dev`, inclusive no build de Simulator.
+1. Configure Branding and Audience. While the audience is in testing mode, add all Google accounts
+   used for validation as test users.
+2. Create a **Web** OAuth client ID. The app uses it when requesting the ID token, and the API uses
+   it to validate that token.
+3. Create an **Android** OAuth client for every package/signing-certificate combination. Use the
+   package from the table above. Get the SHA-1 from the EAS credential that signs that build
+   (development, preview, or production); do not use another credential's SHA-1 or download/expose
+   the private key.
+4. Create an **iOS** OAuth client for each Bundle ID in the table above. The development client
+   must match `com.pitstoplabs.giroapp.dev`, including Simulator builds.
 
-Cada ID Android/iOS precisa corresponder ao identificador e à assinatura exatos do build que será
-testado. Não reutilize um cliente nativo quando package, Bundle ID ou SHA-1 forem diferentes.
+Each Android/iOS ID must match the exact identifier and signing configuration of the build being
+tested. Do not reuse a native client when the package, Bundle ID, or SHA-1 differs.
 
-## 2. Configurar as variáveis do EAS
+## 2. Configure EAS variables
 
-No projeto EAS `@pitstoplabs/giro`, abra **Environment variables** e cadastre, para cada ambiente,
-os IDs públicos correspondentes:
+In the `@pitstoplabs/giro` EAS project, open **Environment variables** and add the corresponding
+public IDs for each environment:
 
-| Nome | Conteúdo | Ambientes |
+| Name | Value | Environments |
 |---|---|---|
-| `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID` | ID do cliente OAuth Web usado pelo app | `development`, `preview`, `production` |
-| `EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID` | ID do cliente OAuth iOS daquele Bundle ID | `development`, `preview`, `production` |
+| `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID` | Web OAuth client ID used by the app | `development`, `preview`, `production` |
+| `EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID` | iOS OAuth client ID for that Bundle ID | `development`, `preview`, `production` |
 
-Cadastre essas variáveis com visibilidade **Plain text**: são IDs públicos, não segredos. O perfil
-`development-simulator` estende `development` e, portanto, usa as variáveis do ambiente EAS
-`development`. Confira que os valores foram salvos no projeto EAS vinculado ao app e no ambiente
-selecionado pelo profile; a lista de outro projeto não serve para o build.
+Set these variables to **Plain text**: they are public IDs, not secrets. The
+`development-simulator` profile extends `development`, so it uses variables from the EAS
+`development` environment. Confirm the values were saved in the EAS project linked to the app and
+in the environment selected by the profile; values from another project will not apply to the build.
 
-Na máquina local, use as mesmas variáveis em `apps/mobile/.env` (arquivo não versionado) para
-executar a configuração local. Não coloque `client_secret` em `.env` do mobile, `eas.json`,
-`app.config.ts` ou no código.
+For local configuration, use the same variables in the untracked `apps/mobile/.env` file. Do not
+put `client_secret` in the mobile `.env`, `eas.json`, `app.config.ts`, or source code.
 
-## 3. Configurar a allowlist da API
+## 3. Configure the API allowlist
 
-No ambiente correspondente da API, defina `GOOGLE_OAUTH_CLIENT_IDS` com o ID Web aceito como
-audience pelo verificador de ID tokens. A variável aceita vários IDs separados por vírgula:
+In the matching API environment, set `GOOGLE_OAUTH_CLIENT_IDS` to the Web client IDs accepted as
+audiences by the ID-token verifier. The variable accepts comma-separated IDs:
 
 ```dotenv
 GOOGLE_OAUTH_CLIENT_IDS=<WEB_CLIENT_ID_DEVELOPMENT>,<WEB_CLIENT_ID_PREVIEW>
 ```
 
-Configure production somente com os IDs autorizados para a API de production. Não adicione o ID
-do cliente Android como audience por conveniência: o app usa o ID Web para solicitar o ID token,
-e a API valida o audience contra esta allowlist. Em desenvolvimento local, defina a variável em
-`apps/api/.env`; em ambientes hospedados, use o gerenciador de variáveis do serviço da API.
+Configure production with only IDs authorized for the production API. Do not add the Android client
+ID as an audience for convenience: the app requests the ID token with the Web ID, and the API
+validates the audience against this allowlist. For local development, set the variable in
+`apps/api/.env`; in hosted environments, use the API service's variable manager.
 
-## 4. Conferir URL da API e gerar o build
+## 4. Check the API URL and build
 
-Cada profile também precisa apontar para a API daquele ambiente por `EXPO_PUBLIC_API_URL`. Os
-valores dos perfis estão em `apps/mobile/eas.json`; substitua os placeholders de preview e
-production pelos endereços reais antes de gerar esses builds. `localhost` só representa a máquina
-de desenvolvimento nos alvos que compartilham sua rede local; em um aparelho físico, use um host
-alcançável pelo aparelho.
+Each profile must also point to that environment's API through `EXPO_PUBLIC_API_URL`. Profile
+values are in `apps/mobile/eas.json`; replace preview and production placeholders with real
+addresses before building. `localhost` refers to the development machine only for targets that
+share its local network; on a physical device, use a host the device can reach.
 
-Execute os comandos dentro de `apps/mobile`:
+Run these commands from `apps/mobile`:
 
 ```bash
 # Android development
 eas build --platform android --profile development
 
-# iOS Simulator development; não requer conta Apple Developer
+# iOS Simulator development; no Apple Developer account required
 eas build --platform ios --profile development-simulator
 
-# builds internos para validação de preview
+# Internal builds for preview validation
 eas build --platform android --profile preview
 eas build --platform ios --profile preview
 
-# production: somente depois de configurar endpoints e credenciais de release
+# Production: only after configuring release endpoints and credentials
 eas build --platform android --profile production
 eas build --platform ios --profile production
 ```
 
-Os valores `EXPO_PUBLIC_*` são incorporados ao app no build. Depois de alterar um ID OAuth, URL da
-API ou configuração nativa, gere um novo build; uma atualização OTA não altera configuração
-nativa nem valores já incorporados ao binário.
+`EXPO_PUBLIC_*` values are embedded in the app at build time. After changing an OAuth ID, API URL,
+or native configuration, create a new build; an OTA update does not change native configuration or
+values already embedded in the binary.
 
-## 5. Validar cada ambiente
+## 5. Validate each environment
 
-- Instale o artefato do profile correto e abra o app.
-- Faça login com uma conta incluída nos usuários de teste do Google, enquanto a Audience estiver
-  em modo de teste.
-- Confirme que o app envia o ID token à API e recebe a sessão Giro; confirme também que a API
-  aceita o audience daquele ambiente.
-- Se o botão Google não aparecer, confira se os IDs Web e iOS foram carregados naquele build. Se a
-  autenticação Google abrir mas a API rejeitar o token, confira `GOOGLE_OAUTH_CLIENT_IDS` na API.
-- Antes de produção, configure Branding, Audience, endpoints e credenciais reais, e conclua os
-  requisitos de verificação OAuth aplicáveis no Google.
+- Install the artifact from the correct profile and open the app.
+- While Audience is in testing mode, sign in with a Google account listed as a test user.
+- Confirm the app sends the ID token to the API and receives a Giro session; also confirm that the
+  API accepts that environment's audience.
+- If the Google button does not appear, check that the Web and iOS IDs were included in the build.
+  If Google authentication opens but the API rejects the token, check `GOOGLE_OAUTH_CLIENT_IDS` on
+  the API.
+- Before production, configure Branding, Audience, endpoints, and real credentials, and complete
+  applicable Google OAuth verification requirements.
 
-Confira também as regras de segredos em [mobile/secrets.md](./secrets.md), as variáveis de API em
-[api/secrets.md](../api/secrets.md) e os profiles em `apps/mobile/eas.json`.
+Also see the secrets rules in [mobile/secrets.md](./secrets.md), API variables in
+[api/secrets.md](../api/secrets.md), and profiles in `apps/mobile/eas.json`.

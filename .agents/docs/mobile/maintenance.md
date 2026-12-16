@@ -16,7 +16,7 @@
 | **Dependency versions** | [`stack.md`](./stack.md) vs `apps/mobile/package.json` (Expo SDK, RN, key libs). | When updating deps |
 | **Commands** | Scripts listed in [`stack.md`](./stack.md) and the root `AGENTS.md` vs `apps/mobile/package.json` and `eas.json`. | When changing tooling |
 | **Secrets audit** | Run the audit grep from [`secrets.md`](./secrets.md) over `apps/mobile/src`, `*.ts`, `eas.json` (should return only `PLACEHOLDER_*`/examples). | Pre-release / monthly |
-| **"Proposed" ADR status** | Review whether ADRs marked `Proposta` have already been implemented (e.g. 0008, 0009) and decide acceptance. | Architecture review |
+| **"Proposed" ADR status** | Review whether ADRs marked `Proposed` have already been implemented (e.g. 0008, 0009) and decide acceptance. | Architecture review |
 | **Stale `docs/` references** | Search the repo for `docs/` references; the `docs/` folder was consolidated here, so any unresolved reference is stale and must be fixed or removed. | Every PR |
 
 ## Golden rule

@@ -1,34 +1,34 @@
-# Secrets da API (`apps/api`) — Contexto para IA
+# API Secrets (`apps/api`)
 
-> Regras de segredos específicas da API. Complementam o [secrets comum](../secrets.md) e a
-> ADR-0012. São **hard**; nunca introduza segredo real em código.
+> API-specific secrets rules. These complement the [common secrets guide](../secrets.md) and
+> ADR-0012. These are **mandatory**; never introduce real secrets in code.
 
-## O que é sensível (nunca no código)
+## Sensitive values (never in code)
 
-- `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET` — **fora do código**; vêm do ambiente (min 32 chars).
-- Credenciais de banco (`DATABASE_URL`) e Redis (`REDIS_URL`), senhas de usuário.
-- `REDIS_PASSWORD` e `POSTGRES_PASSWORD` do `docker-compose.yml` (valores de dev apenas) e
+- `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET` — load from the environment (minimum 32 characters).
+- Database (`DATABASE_URL`) and Redis (`REDIS_URL`) credentials; user passwords.
+- `REDIS_PASSWORD` and `POSTGRES_PASSWORD` in `docker-compose.yml` (development values only), plus
   `POSTGRES_USER`/`POSTGRES_DB`.
 
-## Como fica cada ambiente
+## Per-environment handling
 
-- `.env.example` — **template público**, commitado, com placeholders/exemplos (nunca valores reais).
-- `.env`, `.env.local`, `.env.production` — **nunca commitados** (`.gitignore`).
-- `.env.test` — valores de teste (mockados), validar que **não** contém credenciais reais de
-  produção.
-- O schema Zod (`envSchema`) exige/valida as variáveis no boot; ambiente inválido → `process.exit(1)`.
+- `.env.example` — public, committed **template** with placeholders/examples (never real values).
+- `.env`, `.env.local`, `.env.production` — **never commit** (`.gitignore`).
+- `.env.test` — test values (mocked); ensure it contains **no** real production credentials.
+- The Zod schema (`envSchema`) requires and validates variables at boot; invalid environment →
+  `process.exit(1)`.
 
-## Logging seguro
+## Safe logging
 
-- Logger pino com paths de redaction: `authorization`, `cookie`, `set-cookie`, `access_token`,
+- Pino logger redacts these paths: `authorization`, `cookie`, `set-cookie`, `access_token`,
   `refresh_token`, `password`, `token`, `secret`.
-- Nunca logue payloads de login/refresh ou headers de autorização crus.
-- No geral, não use `console.log` com dados sensíveis do backend; confie no pino + redact.
+- Never log login/refresh payloads or raw authorization headers.
+- Do not use `console.log` for sensitive backend data; rely on pino redaction.
 
-## Auditoria e proteção de commit
+## Auditing and commit protection
 
-- CI roda **Gitleaks** (`.github/workflows/ci.yml`).
-- Antes de release, verifique `git status`/diff para evitar `.env`/`.env.test` vazando.
-- `getEnv`/`loadEnv` nunca escrevem os valores de volta em fonte.
+- CI runs **Gitleaks** (`.github/workflows/ci.yml`).
+- Before release, check `git status`/diff to ensure `.env`/`.env.test` are not exposed.
+- `getEnv`/`loadEnv` must never write values back to source.
 
-Veja [`limits.md`](./limits.md) para a lista consolidada de padrões proibidos.
+See [`limits.md`](./limits.md) for the consolidated list of forbidden patterns.

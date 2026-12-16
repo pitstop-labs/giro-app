@@ -1,63 +1,62 @@
-# Fluxos-Chave da API (`apps/api`) — Contexto para IA
+# Key API Flows (`apps/api`) — AI Context
 
-> Diagramas Mermaid dos fluxos centrais. Fonte: `src/modules/auth`, `src/modules/users`
-> (código) e ADR-0003. Modelo de tokens e formato de erro no fim.
+> Mermaid diagrams of the core flows. Sources: `src/modules/auth`, `src/modules/users` (code), and
+> ADR-0003. Token model and error format are described below.
 
-## Modelo de tokens
+## Token model
 
-- **Access token**: JWT curto (default 15m) no header `Authorization: Bearer`, verificado pelo
-  `authGuard`.
-- **Refresh token**: UUID opaco, duração default 7 dias, com **transporte híbrido — cookie httpOnly
-  OU body `{ refreshToken }`**:
-  - **Web**: cookie httpOnly (`refresh_token`, `sameSite: lax`, path `/api/v1/auth`, `secure` em
-    produção). `POST /api/v1/auth/refresh` sem body usa o cookie.
-  - **Native**: envia `{ refreshToken }` no body (valor armazenado em SecureStore).
-  - Precedência no servidor: **cookie primeiro**, body como fallback.
-- **Rotação**: a cada refresh, o refresh token antigo é revogado e um novo é emitido (mesma
-  família).
-- **Persistência**: o banco armazena apenas SHA-256 do refresh token; o token em claro existe
-  somente no transporte da sessão.
-- **Detecção de reuse**: se um refresh token já revogado é usado novamente, **toda a família** é
-  revogada.
-- **Login/refresh web**: body contém `{ accessToken, user }`; o refresh token só vai no cookie
-  HttpOnly. **Native sem `Origin`** continua recebendo `{ accessToken, refreshToken, user }`.
+- **Access token**: short-lived JWT (15m default) in the `Authorization: Bearer` header, verified
+  by `authGuard`.
+- **Refresh token**: opaque UUID, 7-day default lifetime, with **hybrid transport — httpOnly cookie
+  OR body `{ refreshToken }`**:
+  - **Web**: httpOnly cookie (`refresh_token`, `sameSite: lax`, path `/api/v1/auth`, `secure` in
+    production). `POST /api/v1/auth/refresh` without a body uses the cookie.
+  - **Native**: sends `{ refreshToken }` in the body (value stored in SecureStore).
+  - Server precedence: **cookie first**, body as fallback.
+- **Rotation**: each refresh revokes the old refresh token and issues a new one in the same family.
+- **Persistence**: the database stores only the refresh token's SHA-256 hash; plaintext exists only
+  in session transport.
+- **Reuse detection**: if a revoked refresh token is used again, **the entire family** is revoked.
+- **Web login/refresh**: body contains `{ accessToken, user }`; refresh token is sent only in the
+  HttpOnly cookie. **Native clients without `Origin`** still receive
+  `{ accessToken, refreshToken, user }`.
 
 ## 1. Login
 
 ```mermaid
 sequenceDiagram
-    participant C as Cliente (mobile/web)
+    participant C as Client (mobile/web)
     participant R as POST /api/v1/auth/login
     participant SV as AuthService
     participant REP as SessionRepository
     participant DB as Postgres
 
     C->>R: email + password
-    R->>SV: login(credenciais)
+    R->>SV: login(credentials)
     SV->>REP: findUserWithPassword(email)
     REP-->>SV: user (password hash)
-    SV->>SV: argon2.verify(password ou hash fictício)
+    SV->>SV: argon2.verify(password or dummy hash)
     SV->>REP: createSession(userId, refreshFamily)
     REP-->>SV: refreshToken (uuid)
     SV-->>R: { accessToken, refreshToken, user }
-    alt browser (Origin presente)
+    alt browser (Origin present)
         R-->>C: 200 + cookie + body { accessToken, user }
-    else native (sem Origin)
+    else native (no Origin)
         R-->>C: 200 + cookie + body { accessToken, refreshToken, user }
     end
 ```
 
-## 2. Refresh híbrido (cookie OU body) com detecção de reuse
+## 2. Hybrid refresh (cookie OR body) with reuse detection
 
 ```mermaid
 sequenceDiagram
-    participant C as Cliente
+    participant C as Client
     participant R as POST /api/v1/auth/refresh
     participant SV as AuthService
     participant REP as SessionRepository
     participant DB as Postgres
 
-    alt web (sem body)
+    alt web (no body)
         C->>R: cookie refresh_token
     else native (body)
         C->>R: body { refreshToken }
@@ -65,17 +64,17 @@ sequenceDiagram
     R->>SV: refreshAccessToken(refreshToken)
     SV->>REP: findSessionByRefreshToken(token)
     REP-->>SV: session + user
-    alt token já revogado (reuse)
+    alt token already revoked (reuse)
         SV->>REP: revokeFamily(refreshFamily)
         SV-->>R: UnauthorizedError
         R-->>C: 401
-    else token válido
-        SV->>REP: transação: consumir sessão + criar hash nova
-        SV-->>R: { accessToken, novo refreshToken }
-    alt browser (Origin presente)
-        R-->>C: 200 + novo cookie + body sem refreshToken
-    else native (sem Origin)
-        R-->>C: 200 + novo cookie + body com refreshToken
+    else valid token
+        SV->>REP: transaction: consume session + create new hash
+        SV-->>R: { accessToken, new refreshToken }
+    alt browser (Origin present)
+        R-->>C: 200 + new cookie + body without refreshToken
+    else native (no Origin)
+        R-->>C: 200 + new cookie + body with refreshToken
     end
     end
 ```
@@ -84,41 +83,41 @@ sequenceDiagram
 
 ```mermaid
 sequenceDiagram
-    participant C as Cliente
+    participant C as Client
     participant R as POST /api/v1/auth/logout
     participant SV as AuthService
     participant REP as SessionRepository
 
-    C->>R: cookie refresh_token (web) ou body { refreshToken } (native)
+    C->>R: cookie refresh_token (web) or body { refreshToken } (native)
     R->>SV: revokeTokens(refreshToken)
     SV->>REP: revokeSession(refreshToken)
-    R-->>C: 204 (cookie limpo)
+    R-->>C: 204 (cookie cleared)
 ```
 
-## 4. Usuários
+## 4. Users
 
 ```mermaid
 flowchart LR
-    A[POST /api/v1/users/register] --> V{email já existe?}
-    V -- Sim --> E[ConflictError EMAIL_IN_USE]
-    V -- Não --> H[argon2.hash + createUser]
+    A[POST /api/v1/users/register] --> V{email already exists?}
+    V -- Yes --> E[ConflictError EMAIL_IN_USE]
+    V -- No --> H[argon2.hash + createUser]
     H --> OK[201 userResponse]
 
-    B[PUT /api/v1/users/change-password<br/>authGuard] --> P[argon2.verify atual<br/>+ hash nova]
-    P --> U[Transação: updateUserPassword<br/>+ revogar refresh sessions]
+    B[PUT /api/v1/users/change-password<br/>authGuard] --> P[argon2.verify current<br/>+ hash new]
+    P --> U[Transaction: updateUserPassword<br/>+ revoke refresh sessions]
     U --> NO[204]
 ```
 
-Senhas novas usam mínimo de 15 e máximo de 128 caracteres. Login aceita senhas legadas menores,
-com limite de entrada de 128. Tentativas de login são limitadas por IP e por e-mail normalizado;
-o identificador é armazenado como SHA-256 e a janela/quantidade são configuráveis.
+New passwords must be 15–128 characters. Login accepts shorter legacy passwords, with an input
+limit of 128. Login attempts are rate-limited by IP and normalized email; the identifier is stored
+as SHA-256 and the window/limit are configurable.
 
-## Convenções
+## Conventions
 
-- Toda rota de módulo vive sob o prefixo **`/api/v1`** (registrado via `app.register(..., { prefix })`
-  no `build-app.ts`; as rotas declaram paths relativos).
-- `GET /api/v1/auth/me` usa `authGuard` e retorna `userResponse`.
-- Guardas vivem em `preHandler` nas rotas (`authGuard`), não nos handlers.
-- Cookies de sessão apontam para `/api/v1/auth` (mesmo path do grupo de rotas de auth).
-- **Formato de erro único**: toda resposta de erro é `{ code, message }`, produzida pela classe
-  `ErrorHandler` (`src/shared/errors/error-handler.ts`) ligada no error-handler global.
+- Every module route uses the **`/api/v1`** prefix (registered via
+  `app.register(..., { prefix })` in `build-app.ts`; routes declare relative paths).
+- `GET /api/v1/auth/me` uses `authGuard` and returns `userResponse`.
+- Guards are applied in route `preHandler` (`authGuard`), not in handlers.
+- Session cookies use `/api/v1/auth` (the auth route group's path).
+- **Unified error format**: every error response is `{ code, message }`, produced by
+  `ErrorHandler` (`src/shared/errors/error-handler.ts`) registered as the global error handler.

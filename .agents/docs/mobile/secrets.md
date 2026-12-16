@@ -1,6 +1,6 @@
 # Secrets and sensitive data — Context for AI
 
-> Source: ADR-0012 and the original secrets guide (épico 17). Rules are **hard**; never introduce
+> Source: ADR-0012 and the original secrets guide (epic 17). Rules are **hard**; never introduce
 > a secret or a sensitive log.
 
 ## What may exist in the bundle

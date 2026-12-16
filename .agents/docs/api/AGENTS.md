@@ -2,7 +2,7 @@
 
 This folder is the source of architectural and operational documentation for the **API**
 (`apps/api`, workspace `@base/api`). Read the root [`AGENTS.md`](../../AGENTS.md) and the common
-[`.agents/AGENTS.md`](../AGENTS.md) first — they are the global entry points.
+[`.agents/AGENTS.md`](../../AGENTS.md) first — they are the global entry points.
 
 Then go deeper in the sibling files below. Every fact traces to the ADRs (`../decisions.md`) and
 to the code under `apps/api/src/`; nothing is invented.
