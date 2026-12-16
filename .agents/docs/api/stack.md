@@ -39,8 +39,9 @@ aplica migrations pendentes. `npm run dev:api` chama essa preparação automatic
 
 ## CI (`test:ci`)
 
-O CI roda apenas smoke/unit (não exige Docker): `smoke`, `infra`, `security-baseline`, `env`,
-`errors`. Os testes de integração (`auth`, `users`) exigem Postgres/Redis locais via
+O CI roda apenas smoke/unit (não exige Docker): `src/app/smoke.test.ts`, `src/app/infra.test.ts`,
+`src/app/security-baseline.test.ts`, `src/config/env.test.ts` e
+`src/shared/errors/errors.test.ts`. Os testes de integração (`auth`, `users`) exigem Postgres/Redis locais via
 `npm run prepare:api` na raiz (ou `docker compose up -d` dentro de `apps/api`).
 
 ## Infraestrutura local (Docker)

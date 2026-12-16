@@ -4,7 +4,7 @@ import {
   createSession,
   findSessionByRefreshToken,
   revokeSessionIfActive,
-} from "../src/modules/auth/session.repository.js";
+} from "./session.repository.js";
 
 const token = "refresh-token-value";
 const tokenHash = createHash("sha256").update(token).digest("hex");

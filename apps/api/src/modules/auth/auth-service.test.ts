@@ -1,16 +1,16 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { UnauthorizedError } from "../src/shared/errors/app-error.js";
-import { login, refreshAccessToken } from "../src/modules/auth/auth.service.js";
-import { findUserByEmail } from "../src/modules/users/users.repository.js";
-import { findSessionByRefreshToken, revokeFamily, revokeSessionIfActive } from "../src/modules/auth/session.repository.js";
+import { UnauthorizedError } from "../../shared/errors/app-error.js";
+import { login, refreshAccessToken } from "./auth.service.js";
+import { findUserByEmail } from "../users/users.repository.js";
+import { findSessionByRefreshToken, revokeFamily, revokeSessionIfActive } from "./session.repository.js";
 
 const { verify } = vi.hoisted(() => ({ verify: vi.fn().mockResolvedValue(true) }));
 
 vi.mock("argon2", () => ({ verify }));
-vi.mock("../src/modules/users/users.repository.js", () => ({
+vi.mock("../users/users.repository.js", () => ({
   findUserByEmail: vi.fn(),
 }));
-vi.mock("../src/modules/auth/session.repository.js", () => ({
+vi.mock("./session.repository.js", () => ({
   createSession: vi.fn(),
   findSessionByRefreshToken: vi.fn(),
   revokeFamily: vi.fn(),

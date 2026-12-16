@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeAll, afterAll, beforeEach } from "vitest";
-import { buildApp } from "../src/app/build-app.js";
+import { buildApp } from "../../app/build-app.js";
 import type { FastifyInstance } from "fastify";
 
 function uniqueEmail() {
