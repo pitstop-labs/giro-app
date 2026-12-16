@@ -1,9 +1,9 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import * as argon2 from "argon2";
-import { changePassword } from "../src/modules/users/users.service.js";
-import { findUserWithPassword, updateUserPassword } from "../src/modules/users/users.repository.js";
+import { changePassword } from "./users.service.js";
+import { findUserWithPassword, updateUserPassword } from "./users.repository.js";
 
-vi.mock("../src/modules/users/users.repository.js", () => ({
+vi.mock("./users.repository.js", () => ({
   findUserWithPassword: vi.fn(),
   updateUserPassword: vi.fn(),
   findUserByEmail: vi.fn(),

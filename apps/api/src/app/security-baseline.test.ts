@@ -9,7 +9,7 @@ describe("security baseline", () => {
   });
 
   async function build() {
-    const { buildApp } = await import("../src/app/build-app.js");
+    const { buildApp } = await import("./build-app.js");
     return buildApp();
   }
 
@@ -68,7 +68,7 @@ describe("security baseline", () => {
   describe("Error handler — AppError", () => {
     it("returns correct status for AppError", async () => {
       app = await build();
-      const { BadRequestError } = await import("../src/shared/errors/app-error.js");
+      const { BadRequestError } = await import("../shared/errors/app-error.js");
 
       app.get("/test-app-error", async () => {
         throw new BadRequestError("invalid input", "INVALID_INPUT");
@@ -83,7 +83,7 @@ describe("security baseline", () => {
 
     it("returns 409 for ConflictError", async () => {
       app = await build();
-      const { ConflictError } = await import("../src/shared/errors/app-error.js");
+      const { ConflictError } = await import("../shared/errors/app-error.js");
 
       app.get("/test-conflict", async () => {
         throw new ConflictError("duplicate");
