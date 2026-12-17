@@ -1,1 +1,1 @@
-export { getPackageVersion } from "./version.js";
+export { getPackageVersion } from "./version";

@@ -1,5 +1,5 @@
 import type { FastifyReply, FastifyRequest } from "fastify";
-import { UnauthorizedError } from "../../shared/errors/app-error.js";
+import { UnauthorizedError } from "../../shared/errors/app-error";
 
 interface JwtPayload {
   sub: string;

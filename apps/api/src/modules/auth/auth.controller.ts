@@ -1,9 +1,9 @@
 import type { FastifyReply, FastifyRequest } from "fastify";
-import type { GoogleLoginInput, LoginInput } from "./auth.schema.js";
-import { login, loginWithGoogle, me, refreshAccessToken, revokeTokens } from "./auth.service.js";
-import { getEnv } from "../../config/env.js";
-import { UnauthorizedError } from "../../shared/errors/app-error.js";
-import { HTTP_CODE } from "../../shared/http/codes.js";
+import type { GoogleLoginInput, LoginInput } from "./auth.schema";
+import { login, loginWithGoogle, me, refreshAccessToken, revokeTokens } from "./auth.service";
+import { getEnv } from "../../config/env";
+import { UnauthorizedError } from "../../shared/errors/app-error";
+import { HTTP_CODE } from "../../shared/http/codes";
 
 const COOKIE_OPTIONS = {
   httpOnly: true,

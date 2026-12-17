@@ -1,6 +1,6 @@
 import type { FastifyError } from "fastify";
-import { isAppError } from "./app-error.js";
-import { HTTP_CODE } from "../http/codes.js";
+import { isAppError } from "./app-error";
+import { HTTP_CODE } from "../http/codes";
 
 export interface ErrorReply {
   code(statusCode: number): this;

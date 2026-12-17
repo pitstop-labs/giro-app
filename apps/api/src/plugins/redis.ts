@@ -1,6 +1,6 @@
 import { Redis } from "ioredis";
 import type { FastifyInstance } from "fastify";
-import { getEnv } from "../config/env.js";
+import { getEnv } from "../config/env";
 
 declare module "fastify" {
   interface FastifyInstance {

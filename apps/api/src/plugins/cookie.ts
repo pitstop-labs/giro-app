@@ -1,6 +1,6 @@
 import cookie from "@fastify/cookie";
 import type { FastifyInstance } from "fastify";
-import { getEnv } from "../config/env.js";
+import { getEnv } from "../config/env";
 
 export async function initCookie(app: FastifyInstance) {
   const env = getEnv();

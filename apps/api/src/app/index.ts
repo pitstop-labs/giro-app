@@ -1,1 +1,1 @@
-export { buildApp, type AppInstance } from "./build-app.js";
+export { buildApp, type AppInstance } from "./build-app";
