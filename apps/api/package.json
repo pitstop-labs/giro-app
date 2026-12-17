@@ -7,8 +7,8 @@
     "predev": "npm run build --workspace=@base/contracts",
     "dev": "tsx watch --env-file=.env src/app/server.ts",
     "prebuild": "npm run build --workspace=@base/contracts && prisma generate",
-    "build": "tsc -p tsconfig.build.json",
-    "start": "node --env-file=.env src/app/server.ts",
+    "build": "tsc --noEmit -p tsconfig.build.json && esbuild src/app/server.ts --bundle --platform=node --format=esm --packages=external --outfile=dist/app/server.js",
+    "start": "node --env-file=.env dist/app/server.js",
     "pretest": "prisma generate",
     "test": "vitest run",
     "test:ci": "vitest run",
@@ -57,7 +57,8 @@
     "tsx": "^4.19.4",
     "typescript": "^5.8.3",
     "typescript-eslint": "^8.35.0",
-    "vitest": "^3.1.1"
+    "vitest": "^3.1.1",
+    "esbuild": "^0.28.2"
   },
   "engines": {
     "node": ">=22"

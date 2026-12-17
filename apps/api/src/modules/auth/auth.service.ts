@@ -1,17 +1,17 @@
 import * as argon2 from "argon2";
 import type { PrismaClient } from "@prisma/client";
-import { AppError, ConflictError, UnauthorizedError } from "../../shared/errors/app-error.js";
-import { getEnv } from "../../config/env.js";
-import { findUserByEmail, findUserByGoogleSub } from "../users/users.repository.js";
+import { AppError, ConflictError, UnauthorizedError } from "../../shared/errors/app-error";
+import { getEnv } from "../../config/env";
+import { findUserByEmail, findUserByGoogleSub } from "../users/users.repository";
 import {
   createSession,
   findSessionByRefreshToken,
   revokeSession,
   revokeSessionIfActive,
   revokeFamily,
-} from "./session.repository.js";
-import type { LoginInput, LoginResponse } from "./auth.schema.js";
-import { verifyGoogleIdToken } from "./google-token.js";
+} from "./session.repository";
+import type { LoginInput, LoginResponse } from "./auth.schema";
+import { verifyGoogleIdToken } from "./google-token";
 
 const DUMMY_PASSWORD_HASH =
   "$argon2id$v=19$m=65536,t=3,p=4$QIbu2OrWmFRJc62q/fobrw$IFFf6AfIU8SZ+cipNyht2R4St3QFDsamwlQpDkO3y/c";
@@ -170,7 +170,7 @@ export async function loginWithGoogle(
 }
 
 export async function me(prisma: PrismaClient, userId: string): Promise<LoginResponse["user"]> {
-  const { findUserById } = await import("../users/users.repository.js");
+  const { findUserById } = await import("../users/users.repository");
   const user = await findUserById(prisma, userId);
 
   if (!user) {

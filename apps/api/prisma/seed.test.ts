@@ -1,6 +1,6 @@
 import argon2 from "argon2";
 import { describe, expect, it, vi } from "vitest";
-import { seedTestUser } from "../prisma/seed.js";
+import { seedTestUser } from "../prisma/seed";
 
 const localEnv = {
   NODE_ENV: "development",

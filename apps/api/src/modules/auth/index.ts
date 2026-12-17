@@ -1,4 +1,4 @@
-export { initAuthRoutes } from "./auth.route.js";
+export { initAuthRoutes } from "./auth.route";
 export {
   loginInputSchema,
   loginResponseSchema,
@@ -9,13 +9,13 @@ export {
   type LoginResponse,
   type RefreshTokenResponse,
   type TokenPayload,
-} from "./auth.schema.js";
-export { login, me, refreshAccessToken, revokeTokens } from "./auth.service.js";
+} from "./auth.schema";
+export { login, me, refreshAccessToken, revokeTokens } from "./auth.service";
 export {
   createSession,
   findSessionByRefreshToken,
   revokeSession,
   revokeFamily,
-} from "./session.repository.js";
-export { loginHandler, meHandler, refreshTokenHandler, logoutHandler } from "./auth.controller.js";
-export { authGuard } from "./auth.guard.js";
+} from "./session.repository";
+export { loginHandler, meHandler, refreshTokenHandler, logoutHandler } from "./auth.controller";
+export { authGuard } from "./auth.guard";

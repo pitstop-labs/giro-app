@@ -1,5 +1,5 @@
 import type { PrismaClient } from "@prisma/client";
-import type { RegisterInput } from "./users.schema.js";
+import type { RegisterInput } from "./users.schema";
 
 const userSelect = {
   id: true,

@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { loginHandler, refreshTokenHandler } from "./auth.controller.js";
-import { login, refreshAccessToken } from "./auth.service.js";
+import { loginHandler, refreshTokenHandler } from "./auth.controller";
+import { login, refreshAccessToken } from "./auth.service";
 
 const user = {
   id: "user-1",
@@ -11,7 +11,7 @@ const user = {
   updatedAt: new Date().toISOString(),
 };
 
-vi.mock("./auth.service.js", () => ({
+vi.mock("./auth.service", () => ({
   login: vi.fn(),
   refreshAccessToken: vi.fn(),
   me: vi.fn(),

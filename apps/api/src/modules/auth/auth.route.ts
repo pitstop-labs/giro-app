@@ -8,17 +8,17 @@ import {
   meResponseSchema,
   refreshInputSchema,
   refreshTokenResponseSchema,
-} from "./auth.schema.js";
+} from "./auth.schema";
 import {
   loginHandler,
   googleLoginHandler,
   meHandler,
   refreshTokenHandler,
   logoutHandler,
-} from "./auth.controller.js";
-import { authGuard } from "./auth.guard.js";
-import type { LoginInput } from "./auth.schema.js";
-import { getEnv } from "../../config/env.js";
+} from "./auth.controller";
+import { authGuard } from "./auth.guard";
+import type { LoginInput } from "./auth.schema";
+import { getEnv } from "../../config/env";
 
 export async function initAuthRoutes(app: FastifyInstance) {
   const env = getEnv();

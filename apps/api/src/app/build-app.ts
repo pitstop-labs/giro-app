@@ -1,5 +1,5 @@
 import Fastify from "fastify";
-import { getEnv, createLoggerConfig } from "../config/index.js";
+import { getEnv, createLoggerConfig } from "../config/index";
 import {
   initPrisma,
   initRedis,
@@ -10,15 +10,15 @@ import {
   initErrorHandler,
   initJwt,
   initSwagger,
-} from "../plugins/index.js";
+} from "../plugins/index";
 import {
   serializerCompiler,
   validatorCompiler,
   type ZodTypeProvider,
 } from "@fastify/type-provider-zod";
-import { initUsersRoutes } from "../modules/users/index.js";
-import { initAuthRoutes } from "../modules/auth/index.js";
-import { getPackageVersion } from "../shared/utils/index.js";
+import { initUsersRoutes } from "../modules/users/index";
+import { initAuthRoutes } from "../modules/auth/index";
+import { getPackageVersion } from "../shared/utils/index";
 
 export async function buildApp() {
   const env = getEnv();

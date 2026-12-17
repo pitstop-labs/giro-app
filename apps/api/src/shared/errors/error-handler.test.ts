@@ -1,10 +1,10 @@
 import { describe, it, expect, vi } from "vitest";
-import { ErrorHandler } from "./error-handler.js";
+import { ErrorHandler } from "./error-handler";
 import {
   BadRequestError,
   UnauthorizedError,
   ConflictError,
-} from "./app-error.js";
+} from "./app-error";
 
 function makeHandler(isProd = false) {
   return new ErrorHandler({ isProd });

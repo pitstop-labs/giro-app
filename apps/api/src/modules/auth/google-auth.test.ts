@@ -4,7 +4,7 @@ import * as argon2 from "argon2";
 import { buildApp } from "../../app";
 
 const { verifyGoogleIdToken } = vi.hoisted(() => ({ verifyGoogleIdToken: vi.fn() }));
-vi.mock("./google-token.js", () => ({ verifyGoogleIdToken }));
+vi.mock("./google-token", () => ({ verifyGoogleIdToken }));
 
 
 let app: FastifyInstance;

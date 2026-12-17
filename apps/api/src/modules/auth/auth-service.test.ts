@@ -7,10 +7,10 @@ import { createSession, findSessionByRefreshToken, revokeFamily, revokeSessionIf
 const { verify } = vi.hoisted(() => ({ verify: vi.fn().mockResolvedValue(true) }));
 
 vi.mock("argon2", () => ({ verify }));
-vi.mock("../users/users.repository.js", () => ({
+vi.mock("../users/users.repository", () => ({
   findUserByEmail: vi.fn(),
 }));
-vi.mock("./session.repository.js", () => ({
+vi.mock("./session.repository", () => ({
   createSession: vi.fn(),
   findSessionByRefreshToken: vi.fn(),
   revokeFamily: vi.fn(),
