@@ -33,6 +33,13 @@ export function createSession(
   });
 }
 
+export function findActiveSession(prisma: Pick<PrismaClient, "session">, id: string) {
+  return prisma.session.findFirst({
+    where: { id, revokedAt: null, expiresAt: { gt: new Date() }, user: { active: true } },
+    select: { id: true },
+  });
+}
+
 export function findSessionByRefreshToken(
   prisma: PrismaClient,
   refreshToken: string,

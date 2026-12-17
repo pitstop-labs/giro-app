@@ -6,7 +6,10 @@
 ## Token model
 
 - **Access token**: short-lived JWT (15m default) in the `Authorization: Bearer` header, verified
-  by `authGuard`.
+  by `authGuard`. Its `sid` identifies an unexpired, unrevoked session belonging to an active user;
+  the guard checks that session in the database on each protected request. Revoking or rotating the
+  session immediately invalidates its access token. Access tokens issued without `sid` are rejected;
+  clients must refresh or sign in again.
 - **Refresh token**: opaque UUID, 7-day default lifetime, with **hybrid transport — httpOnly cookie
   OR body `{ refreshToken }`**:
   - **Web**: httpOnly cookie (`refresh_token`, `sameSite: lax`, path `/api/v1/auth`, `secure` in

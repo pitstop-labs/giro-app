@@ -63,7 +63,7 @@ describe("refresh token rotation", () => {
     }) as never);
     vi.mocked(createSession).mockImplementation((async () => {
       calls.push("create-session");
-      return {} as never;
+      return { id: "new-session-id" } as never;
     }) as never);
     const tx = {
       $queryRaw: vi.fn(async () => {
@@ -73,8 +73,11 @@ describe("refresh token rotation", () => {
     };
     const transaction = vi.fn(async (callback: (client: typeof tx) => Promise<unknown>) => callback(tx));
 
-    await refreshAccessToken({ $transaction: transaction } as never, { sign: vi.fn() }, "refresh-2");
+    const sign = vi.fn(() => "access-token");
+    const result = await refreshAccessToken({ $transaction: transaction } as never, { sign }, "refresh-2");
 
+    expect(sign).toHaveBeenCalledWith({ sub: "user-2", sid: "new-session-id" });
+    expect(result.accessToken).toBe("access-token");
     expect(calls).toEqual(["lock-user", "revoke-session", "create-session"]);
   });
 });

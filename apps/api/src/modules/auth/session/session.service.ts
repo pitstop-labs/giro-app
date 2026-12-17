@@ -29,8 +29,8 @@ export function createLoginSession(
   const expiresAt = new Date(Date.now() + env.JWT_REFRESH_TTL_DAYS * 24 * 60 * 60 * 1000);
 
   return createSession(prisma, { userId: user.id, refreshToken, refreshFamily, expiresAt }).then(
-    () => ({
-      accessToken: jwt.sign({ sub: user.id }),
+    (session) => ({
+      accessToken: jwt.sign({ sub: user.id, sid: session.id }),
       refreshToken,
       user: formatUser(user),
     }),
@@ -69,8 +69,6 @@ export async function refreshAccessToken(
   const env = getEnv();
   const expiresAt = new Date(Date.now() + env.JWT_REFRESH_TTL_DAYS * 24 * 60 * 60 * 1000);
 
-  const accessToken = jwt.sign({ sub: session.user.id });
-
   const rotation = await prisma.$transaction(async (tx) => {
     const lockedUser = await tx.$queryRaw<Array<{ id: string }>>`
       SELECT id FROM users WHERE id = ${session.userId}::uuid AND active = true FOR UPDATE
@@ -85,13 +83,13 @@ export async function refreshAccessToken(
       return false;
     }
 
-    await createSession(tx, {
+    const newSession = await createSession(tx, {
       userId: session.user.id,
       refreshToken: newRefreshToken,
       refreshFamily: session.refreshFamily,
       expiresAt,
     });
-    return true;
+    return newSession.id;
   });
 
   if (!rotation) {
@@ -102,7 +100,7 @@ export async function refreshAccessToken(
   }
 
   return {
-    accessToken,
+    accessToken: jwt.sign({ sub: session.user.id, sid: rotation }),
     refreshToken: newRefreshToken,
     user: formatUser(session.user),
   };
