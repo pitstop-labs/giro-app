@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "predev": "npm run build --workspace=@base/contracts",
-    "dev": "tsx watch --env-file=.env src/app/server.ts",
+    "dev": "concurrently --kill-others \"npm run dev --workspace=@base/contracts\" \"tsx watch --include ../../packages/contracts/dist --env-file=.env src/app/server.ts\"",
     "prebuild": "npm run build --workspace=@base/contracts && prisma generate",
     "build": "tsc -p tsconfig.build.json",
     "start": "node --env-file=.env src/app/server.ts",
@@ -43,13 +43,16 @@
     "@prisma/client": "^6.19.3",
     "argon2": "^0.41.1",
     "fastify": "^5.11.2",
+    "form-data": "^4.0.7",
     "google-auth-library": "^11.4.0",
     "ioredis": "^5.6.0",
+    "mailgun.js": "^14.1.2",
     "zod": "^4.6.6"
   },
   "devDependencies": {
     "@eslint/js": "^9.27.0",
     "@types/node": "^22.18.0",
+    "concurrently": "^10.1.0",
     "eslint": "^9.27.0",
     "pino-pretty": "^13.0.0",
     "prettier": "^3.5.3",
