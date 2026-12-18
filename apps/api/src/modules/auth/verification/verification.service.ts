@@ -1,14 +1,13 @@
 import { findVerificationUser, markEmailVerified } from "./verification.repository.js";
 import type { FastifyInstance, FastifyBaseLogger } from "fastify";
 import { createChallenge, confirmChallenge } from "../challenge/index.js";
-import { sendMailgunMessage } from "../mailgun/index.js";
 import {
   BadRequestError,
   TooManyRequestsError,
   UnauthorizedError,
 } from "../../../shared/errors/app-error.js";
 import { readFile } from "node:fs/promises";
-import { getEnv } from "../../../config/env.js";
+import { sendMail } from "../../../shared/email/email-handler";
 
 const template = await readFile(
   new URL("../../../public/email-templates/send-code.html", import.meta.url),
@@ -27,13 +26,12 @@ export async function createVerification(
   const code = await createChallenge(app.redis, "verification", user.id);
   if (!code) throw new TooManyRequestsError("Please wait before requesting another code");
 
-  const accepted = await sendMailgunMessage(
-    getEnv(),
+  const accepted = await sendMail(
     {
       to: [user.email],
       subject: "Seu código de verificação chegou!",
       html: template,
-      "recipient-variables": JSON.stringify({ [user.email]: { code, type_code: "verificação" } }),
+      htmlVariables: { [user.email]: { code, type_code: "verificação" } },
     },
     logger,
   );

@@ -75,6 +75,12 @@ if (user) {
   does. Follow the pattern `priceInCents`, `discountInPercent`, `dateInIso`, `intervalInHours`.
 - Give semantic names to numbers that carry business meaning so intent survives refactors.
 
+## Dependencies and abstractions
+
+- In both API and mobile code, program against interfaces or abstractions rather than coupling
+  consumers to concrete providers (for example, Mailgun). Use dependency injection where needed
+  to supply implementations.
+
 ## Cross-references
 
 - Mobile React Native specifics: `./mobile/code-standards.md`.

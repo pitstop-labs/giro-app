@@ -8,10 +8,9 @@ import {
   invalidateChallenge,
   isResetEligible,
 } from "../challenge/index.js";
-import { sendMailgunMessage } from "../mailgun/index.js";
-import { getEnv } from "../../../config/env.js";
 import { BadRequestError } from "../../../shared/errors/app-error.js";
 import { readFile } from "node:fs/promises";
+import { sendMail } from "../../../shared/email/email-handler.js";
 
 const template = await readFile(
   new URL("../../../public/email-templates/send-code.html", import.meta.url),
@@ -28,15 +27,12 @@ export async function requestPasswordReset(
   try {
     const code = await createChallenge(app.redis, "password-reset", user.id, user.passwordHash);
     if (code)
-      await sendMailgunMessage(
-        getEnv(),
+      await sendMail(
         {
           to: [user.email],
           subject: "Recuperação de senha",
           html: template,
-          "recipient-variables": JSON.stringify({
-            [user.email]: { code, type_code: "recuperação" },
-          }),
+          htmlVariables: { [user.email]: { code, type_code: "recuperação" } },
         },
         logger,
       );
