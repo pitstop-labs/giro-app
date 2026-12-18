@@ -4,6 +4,30 @@
 > (mobile and API). These are **hard rules**; the per-app `code-standards.md` files add
 > framework-specific rules on top of these.
 
+## Mandatory engineering principles
+
+Apply these principles to all code, within the existing architecture and ADRs:
+
+- **SOLID:** Keep each unit focused on one responsibility; extend behavior without unnecessary
+  changes to stable code; ensure implementations preserve the contracts they replace; keep
+  interfaces focused on their consumers; and depend on abstractions at meaningful boundaries.
+  Introduce interfaces or dependency injection when they solve a concrete coupling problem, not
+  merely to satisfy a pattern.
+- **YAGNI (You Aren't Gonna Need It):** Implement current requirements; do not add speculative
+  features, configuration, or abstractions for hypothetical future needs.
+- **DRY (Don't Repeat Yourself):** Keep shared knowledge and rules in one appropriate place.
+  Do not combine similar-looking code when it represents independent business rules.
+- **KISS (Keep It Simple, Stupid):** Choose the simplest solution that meets the requirements
+  while preserving correctness, security, accessibility, and maintainability.
+- **Separation of concerns:** Keep interface, business rules, and infrastructure in their
+  designated layers and respect the dependency direction documented for each app.
+- **Composition over inheritance:** Prefer combining focused functions, hooks, and components;
+  use inheritance only when it clearly fits the domain and preserves contracts.
+- **Fail fast:** Validate inputs and preconditions at system boundaries and report errors clearly
+  through the project's error-handling conventions. Do not expose sensitive information.
+- **Principle of least astonishment:** Use predictable names, contracts, and behavior consistent
+  with the project; make side effects explicit and avoid silent breaking changes.
+
 ## Variable naming
 
 - **No diminutives.** Write `user`, not `u`; `config`, not `cfg`. Clarity beats brevity.
