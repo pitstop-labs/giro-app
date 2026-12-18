@@ -1,0 +1,277 @@
+{
+  "_type": "export",
+  "__export_format": 4,
+  "__export_date": "2026-12-17T00:00:00.000Z",
+  "__export_source": "giro-auth",
+  "resources": [
+    {
+      "_id": "wrk_giroauth",
+      "_type": "workspace",
+      "name": "Giro Auth",
+      "scope": "collection",
+      "description": "Copy accessToken and refreshToken from login into the environment. Refresh rotates both tokens; update them after each refresh. Copy verification and recovery codes from email."
+    },
+    {
+      "_id": "env_giroauth",
+      "_type": "environment",
+      "parentId": "wrk_giroauth",
+      "name": "Base Environment",
+      "data": {
+        "base_url": "http://localhost:3000",
+        "access_token": "",
+        "refresh_token": "",
+        "email": "user@example.com",
+        "password": "StrongPassword123!",
+        "new_password": "NewStrongPassword123!",
+        "verification_code": "1234",
+        "recovery_code": "123456",
+        "name": "Giro User",
+        "google_id_token": ""
+      }
+    },
+    {
+      "_id": "fld_auth",
+      "_type": "request_group",
+      "parentId": "wrk_giroauth",
+      "name": "Auth"
+    },
+    {
+      "_id": "fld_users",
+      "_type": "request_group",
+      "parentId": "wrk_giroauth",
+      "name": "Users"
+    },
+    {
+      "_id": "fld_default",
+      "_type": "request_group",
+      "parentId": "wrk_giroauth",
+      "name": "default"
+    },
+    {
+      "_id": "req_login",
+      "_type": "request",
+      "parentId": "fld_auth",
+      "name": "Login",
+      "method": "POST",
+      "url": "{{ _.base_url }}/api/v1/auth/login",
+      "description": "",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"email\": \"{{ _.email }}\",\n  \"password\": \"{{ _.password }}\"\n}"
+      },
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ]
+    },
+    {
+      "_id": "req_me",
+      "_type": "request",
+      "parentId": "fld_auth",
+      "name": "Get current user",
+      "method": "GET",
+      "url": "{{ _.base_url }}/api/v1/auth/me",
+      "description": "",
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.access_token }}"
+      }
+    },
+    {
+      "_id": "req_verify",
+      "_type": "request",
+      "parentId": "fld_default",
+      "name": "Request email verification",
+      "method": "POST",
+      "url": "{{ _.base_url }}/api/v1/auth/verifications",
+      "description": "",
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.access_token }}"
+      }
+    },
+    {
+      "_id": "req_verify_confirm",
+      "_type": "request",
+      "parentId": "fld_default",
+      "name": "Confirm email verification",
+      "method": "POST",
+      "url": "{{ _.base_url }}/api/v1/auth/verifications/confirm",
+      "description": "",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"code\": \"{{ _.verification_code }}\"\n}"
+      },
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.access_token }}"
+      }
+    },
+    {
+      "_id": "req_recovery",
+      "_type": "request",
+      "parentId": "fld_default",
+      "name": "Request password recovery",
+      "method": "POST",
+      "url": "{{ _.base_url }}/api/v1/auth/password-recovery",
+      "description": "",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"email\": \"{{ _.email }}\"\n}"
+      },
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ]
+    },
+    {
+      "_id": "req_recovery_confirm",
+      "_type": "request",
+      "parentId": "fld_default",
+      "name": "Confirm password recovery",
+      "method": "POST",
+      "url": "{{ _.base_url }}/api/v1/auth/password-recovery/confirm",
+      "description": "",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"email\": \"{{ _.email }}\",\n  \"code\": \"{{ _.recovery_code }}\",\n  \"newPassword\": \"{{ _.new_password }}\"\n}"
+      },
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ]
+    },
+    {
+      "_id": "req_refresh",
+      "_type": "request",
+      "parentId": "fld_auth",
+      "name": "Refresh session",
+      "method": "POST",
+      "url": "{{ _.base_url }}/api/v1/auth/refresh",
+      "description": "If a refresh_token cookie exists it takes precedence over the body. Update both environment tokens after rotation.",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"refreshToken\": \"{{ _.refresh_token }}\"\n}"
+      },
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ]
+    },
+    {
+      "_id": "req_logout",
+      "_type": "request",
+      "parentId": "fld_auth",
+      "name": "Logout",
+      "method": "POST",
+      "url": "{{ _.base_url }}/api/v1/auth/logout",
+      "description": "A refresh_token cookie takes precedence over the body.",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"refreshToken\": \"{{ _.refresh_token }}\"\n}"
+      },
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ]
+    },
+    {
+      "_id": "req_register",
+      "_type": "request",
+      "parentId": "fld_users",
+      "name": "Register user",
+      "method": "POST",
+      "url": "{{ _.base_url }}/api/v1/users/register",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"email\": \"{{ _.email }}\",\n  \"password\": \"{{ _.password }}\",\n  \"name\": \"{{ _.name }}\"\n}"
+      },
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ]
+    },
+    {
+      "_id": "req_change_password",
+      "_type": "request",
+      "parentId": "fld_users",
+      "name": "Change password",
+      "method": "PUT",
+      "url": "{{ _.base_url }}/api/v1/users/change-password",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"currentPassword\": \"{{ _.password }}\",\n  \"newPassword\": \"{{ _.new_password }}\"\n}"
+      },
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.access_token }}"
+      }
+    },
+    {
+      "_id": "req_google",
+      "_type": "request",
+      "parentId": "fld_auth",
+      "name": "Google login",
+      "method": "POST",
+      "url": "{{ _.base_url }}/api/v1/auth/google",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"idToken\": \"{{ _.google_id_token }}\"\n}"
+      },
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ]
+    },
+    {
+      "_id": "req_health",
+      "_type": "request",
+      "parentId": "fld_default",
+      "name": "Health",
+      "method": "GET",
+      "url": "{{ _.base_url }}/health"
+    },
+    {
+      "_id": "req_ready",
+      "_type": "request",
+      "parentId": "fld_default",
+      "name": "Readiness",
+      "method": "GET",
+      "url": "{{ _.base_url }}/ready"
+    },
+    {
+      "_id": "req_root",
+      "_type": "request",
+      "parentId": "fld_default",
+      "name": "API information",
+      "method": "GET",
+      "url": "{{ _.base_url }}/"
+    }
+  ]
+}
