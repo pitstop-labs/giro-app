@@ -10,6 +10,7 @@
   the guard checks that session in the database on each protected request. Revoking or rotating the
   session immediately invalidates its access token. Access tokens issued without `sid` are rejected;
   clients must refresh or sign in again.
+
 - **Refresh token**: opaque UUID, 7-day default lifetime, with **hybrid transport — httpOnly cookie
   OR body `{ refreshToken }`**:
   - **Web**: httpOnly cookie (`refresh_token`, `sameSite: lax`, path `/api/v1/auth`, `secure` in
@@ -23,6 +24,15 @@
 - **Web login/refresh**: body contains `{ accessToken, user }`; refresh token is sent only in the
   HttpOnly cookie. **Native clients without `Origin`** still receive
   `{ accessToken, refreshToken, user }`.
+
+## Email verification and password recovery
+
+Authenticated users request and confirm email verification through `POST /auth/verifications` and
+`POST /auth/verifications/confirm`. Password recovery uses `POST /auth/password-recovery` and
+`POST /auth/password-recovery/confirm`; eligible users have an active account, a verified email,
+and a password. Codes are stored as hashes in Redis, expire after ten minutes, and have a resend
+cooldown and attempt limit. A successful password reset updates the password and revokes active
+sessions in a database transaction. Delivery uses Mailgun.
 
 ## 1. Login
 

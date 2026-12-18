@@ -26,6 +26,10 @@ apps/api/
 │   │   └── index.ts       # barrel (init*)
 │   ├── modules/
 │   │   ├── auth/          # authentication, organized by flow where there is sufficient cohesion
+│   │   │   ├── challenge/ # Redis verification and password-reset codes
+│   │   │   ├── mailgun/   # email delivery through Mailgun
+│   │   │   ├── password-reset/ # password recovery routes and service
+│   │   │   ├── verification/   # authenticated email verification routes
 │   │   │   ├── login/     # password login and service tests
 │   │   │   ├── google/    # Google login, token verification, and tests
 │   │   │   ├── session/   # session, refresh/logout, persistence, and tests

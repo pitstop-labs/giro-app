@@ -7,6 +7,9 @@
 
 - `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET` — load from the environment (minimum 32 characters).
 - Database (`DATABASE_URL`) and Redis (`REDIS_URL`) credentials; user passwords.
+- `MAILGUN_API_KEY` — optional email delivery credential, loaded from the environment. Configure it
+  together with `MAILGUN_DOMAIN` and `MAILGUN_FROM`; `MAILGUN_REGION` defaults to `us` and also
+  accepts `eu` and `au`. Without the configuration, Mailgun delivery is unavailable.
 - `REDIS_PASSWORD` and `POSTGRES_PASSWORD` in `docker-compose.yml` (development values only), plus
   `POSTGRES_USER`/`POSTGRES_DB`.
 
