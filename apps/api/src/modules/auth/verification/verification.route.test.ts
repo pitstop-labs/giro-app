@@ -9,7 +9,7 @@ vi.mock("../challenge/index.js", () => ({
   createChallenge: mocks.create,
   confirmChallenge: mocks.confirm,
 }));
-vi.mock("../mailgun/index.js", () => ({ sendMailgunMessage: mocks.send }));
+vi.mock("../../../shared/email/email-handler", () => ({ sendMail: mocks.send }));
 
 async function appForTest() {
   const app = Fastify();
@@ -35,7 +35,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   mocks.create.mockResolvedValue("1234");
   mocks.confirm.mockResolvedValue(true);
-  mocks.send.mockResolvedValue(true);
+  mocks.send.mockResolvedValue({ accepted: true });
 });
 describe("verification routes", () => {
   it("requires authentication and rejects caller-selected destinations", async () => {
@@ -66,8 +66,7 @@ describe("verification routes", () => {
     expect((await app.inject(request)).statusCode).toBe(200);
     expect(mocks.create).toHaveBeenCalledWith(expect.anything(), "verification", "user-1");
     expect(mocks.send).toHaveBeenCalledWith(
-      expect.anything(),
-      expect.objectContaining({ to: "actual@example.com", text: expect.stringContaining("1234") }),
+      expect.objectContaining({ to: ["actual@example.com"], htmlVariables: { "actual@example.com": { code: "1234", type_code: "verificação" } } }),
       expect.anything(),
     );
     mocks.create.mockResolvedValue(null);
@@ -77,7 +76,7 @@ describe("verification routes", () => {
 
   it("reports provider failure without exposing the code", async () => {
     const { app } = await appForTest();
-    mocks.send.mockResolvedValue(false);
+    mocks.send.mockResolvedValue({ accepted: false });
     const response = await app.inject({
       method: "POST",
       url: "/api/v1/auth/verifications",

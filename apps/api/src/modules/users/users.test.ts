@@ -298,7 +298,7 @@ describe("PUT /api/v1/users/change-password", () => {
     expect(res.statusCode).toBe(400);
   });
 
-  it("accepts a 64-character new password", async () => {
+  it("accepts a 64-character new password that meets composition rules", async () => {
     const email = uniqueEmail();
     const password = "StrongPassword1!";
     await registerUser(app, email, password);
@@ -309,7 +309,7 @@ describe("PUT /api/v1/users/change-password", () => {
       method: "PUT",
       url: "/api/v1/users/change-password",
       headers: { authorization: `Bearer ${accessToken}` },
-      payload: { currentPassword: password, newPassword: "x".repeat(64) },
+      payload: { currentPassword: password, newPassword: `X1!${"x".repeat(61)}` },
     });
 
     expect(res.statusCode).toBe(204);

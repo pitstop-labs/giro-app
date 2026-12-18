@@ -26,7 +26,7 @@ export async function createVerification(
   const code = await createChallenge(app.redis, "verification", user.id);
   if (!code) throw new TooManyRequestsError("Please wait before requesting another code");
 
-  const accepted = await sendMail(
+  return sendMail(
     {
       to: [user.email],
       subject: "Seu código de verificação chegou!",
@@ -36,7 +36,6 @@ export async function createVerification(
     logger,
   );
 
-  return { accepted };
 }
 
 export async function confirmVerification(app: FastifyInstance, id: string, code: string) {

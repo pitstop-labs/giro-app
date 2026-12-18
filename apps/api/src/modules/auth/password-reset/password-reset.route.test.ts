@@ -19,7 +19,7 @@ vi.mock("../challenge/index.js", async (importOriginal) => ({
   invalidateChallenge: mocks.invalidate,
 }));
 
-vi.mock("../mailgun/index.js", () => ({ sendMailgunMessage: mocks.send }));
+vi.mock("../../../shared/email/email-handler.js", () => ({ sendMail: mocks.send }));
 
 vi.mock("argon2", () => ({ hash: mocks.hash }));
 const valid = {
@@ -56,14 +56,14 @@ const passwordRecoveryRequest = {
 const passwordRecoveryConfirmRequest = {
   method: "POST" as const,
   url: "/api/v1/auth/password-recovery/confirm",
-  payload: { email: "user@example.com", code: "123456", newPassword: "new-password-12345" },
+  payload: { email: "user@example.com", code: "123456", newPassword: "New-password-12345!" },
 };
 
 beforeEach(() => {
   vi.clearAllMocks();
   mocks.create.mockResolvedValue("123456");
   mocks.confirm.mockResolvedValue(true);
-  mocks.send.mockResolvedValue(true);
+  mocks.send.mockResolvedValue({ accepted: true });
   mocks.hash.mockResolvedValue("new-hash");
   mocks.invalidate.mockResolvedValue(undefined);
 });
@@ -156,7 +156,7 @@ describe("password recovery routes", () => {
   it("returns a generic response when delivery fails or resend is cooling down", async () => {
     const { app } = await setup();
 
-    mocks.send.mockResolvedValue(false);
+    mocks.send.mockResolvedValue({ accepted: false });
     expect((await app.inject(passwordRecoveryRequest)).json()).toEqual({ success: true });
 
     mocks.create.mockResolvedValue(null);

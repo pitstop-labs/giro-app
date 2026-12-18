@@ -32,10 +32,13 @@ describe("shared auth contracts", () => {
     expect(googleLoginInputSchema.safeParse({ idToken: "x".repeat(8193) }).success).toBe(false);
   });
 
-  it("requires 15-character new passwords and allows up to 128 characters", () => {
+  it("validates registration and password change rules", () => {
     const base = { email: "user@example.com", name: "User" };
     expect(registerInputSchema.safeParse({ ...base, password: "x".repeat(14) }).success).toBe(false);
     expect(registerInputSchema.safeParse({ ...base, password: "x".repeat(128) }).success).toBe(true);
     expect(changePasswordInputSchema.safeParse({ currentPassword: "legacy", newPassword: "x".repeat(129) }).success).toBe(false);
+    const currentPassword = "Current1!";
+    expect(changePasswordInputSchema.safeParse({ currentPassword, newPassword: "NewPass1!" }).success).toBe(true);
+    expect(changePasswordInputSchema.safeParse({ currentPassword, newPassword: "x".repeat(64) }).success).toBe(false);
   });
 });
