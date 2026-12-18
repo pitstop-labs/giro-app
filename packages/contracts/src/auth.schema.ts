@@ -3,7 +3,11 @@ import { z } from "zod";
 import { userResponseSchema } from "./users.schema.js";
 
 export const loginInputSchema = z.object({
-  email: z.string().min(1, "Informe seu e-mail").email("E-mail inválido").max(255),
+  email: z
+    .string()
+    .min(1, "Informe seu e-mail")
+    .email("E-mail inválido")
+    .max(255),
   password: z.string().min(1, "Informe sua senha").max(128),
 });
 
