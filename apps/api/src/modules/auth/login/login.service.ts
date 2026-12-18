@@ -1,3 +1,4 @@
+import { lockLoginUser } from "./login.repository.js";
 import * as argon2 from "argon2";
 import type { PrismaClient } from "@prisma/client";
 import { UnauthorizedError } from "../../../shared/errors/app-error.js";
@@ -25,11 +26,7 @@ export async function login(
   }
 
   const result = await prisma.$transaction(async (tx) => {
-    const locked = await tx.$queryRaw<Array<{ id: string }>>`
-      SELECT id FROM users
-      WHERE id = ${user.id}::uuid AND active = true AND password_hash IS NOT NULL
-      FOR UPDATE
-    `;
+    const locked = await lockLoginUser(tx, user.id, user.passwordHash);
     if (locked.length === 0) {
       throw new UnauthorizedError("Invalid credentials", "INVALID_CREDENTIALS");
     }

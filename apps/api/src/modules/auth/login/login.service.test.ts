@@ -41,3 +41,20 @@ describe("login credential checks", () => {
     expect(verify).toHaveBeenCalledWith(DUMMY_HASH, "secret");
   });
 });
+
+it("rejects an old password if a reset changes the hash before session creation", async () => {
+  verify.mockResolvedValue(true);
+  const user = { id: "user", email: "user@example.com", name: "User", active: true, passwordHash: "old-hash", createdAt: new Date(), updatedAt: new Date() };
+  vi.mocked(findUserByEmail).mockResolvedValue(user as never);
+  const create = vi.fn().mockResolvedValue({ id: "session" });
+  const tx = {
+    $queryRaw: vi.fn(async (parts: TemplateStringsArray, ...values: unknown[]) =>
+      parts.join("?").includes("password_hash = ?") && values.includes("old-hash") ? [] : [{ id: "user" }]),
+    session: { create },
+  };
+  const prisma = { $transaction: async (fn: (client: typeof tx) => unknown) => fn(tx) };
+  await expect(login(prisma as never, { sign: () => "token" }, { email: user.email, password: "old-password" }))
+    .rejects.toMatchObject({ code: "INVALID_CREDENTIALS" });
+  expect(tx.$queryRaw).toHaveBeenCalled();
+  expect(create).not.toHaveBeenCalled();
+});
