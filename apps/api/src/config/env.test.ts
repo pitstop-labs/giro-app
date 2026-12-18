@@ -71,3 +71,13 @@ describe("env", () => {
       .GOOGLE_OAUTH_CLIENT_IDS).toEqual(["web.apps.example", "preview.apps.example"]);
   });
 });
+
+describe("Mailgun configuration", () => {
+  const base = { NODE_ENV: "test", DATABASE_URL: "postgresql://test:test@localhost:5432/test", REDIS_URL: "redis://localhost:6379", JWT_ACCESS_SECRET: "a".repeat(40), JWT_REFRESH_SECRET: "b".repeat(40) };
+  it("allows unconfigured development and requires complete, valid configuration when present", () => {
+    expect(envSchema.safeParse(base).success).toBe(true);
+    expect(envSchema.safeParse({ ...base, MAILGUN_API_KEY: "key" }).success).toBe(false);
+    expect(envSchema.safeParse({ ...base, MAILGUN_API_KEY: "key", MAILGUN_DOMAIN: "mg.example.com", MAILGUN_FROM: "noreply@example.com", MAILGUN_REGION: "eu" }).success).toBe(true);
+    expect(envSchema.safeParse({ ...base, MAILGUN_API_KEY: "key", MAILGUN_DOMAIN: "evil/path", MAILGUN_FROM: "noreply@example.com" }).success).toBe(false);
+  });
+});
