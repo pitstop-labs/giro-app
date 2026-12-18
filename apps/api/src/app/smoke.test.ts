@@ -30,4 +30,13 @@ describe("smoke", () => {
     expect(typeof body.version).toBe("string");
     expect(body.env).toBe("test");
   });
+
+  it("includes application routes in the OpenAPI document", async () => {
+    const res = await app.inject({ method: "GET", url: "/docs/json" });
+    expect(res.statusCode).toBe(200);
+    const { paths } = res.json<{ paths: Record<string, unknown> }>();
+    for (const path of ["/api/v1/auth/login", "/api/v1/users/register", "/health", "/ready", "/"]) {
+      expect(paths).toHaveProperty(path);
+    }
+  });
 });

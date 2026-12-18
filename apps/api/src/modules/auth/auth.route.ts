@@ -19,8 +19,12 @@ import {
 import { authGuard } from "./auth.guard.js";
 import type { LoginInput } from "./auth.schema.js";
 import { getEnv } from "../../config/env.js";
+import { initVerificationRoutes } from "./verification/index.js";
+import { initPasswordResetRoutes } from "./password-reset/index.js";
 
 export async function initAuthRoutes(app: FastifyInstance) {
+  await initVerificationRoutes(app);
+  await initPasswordResetRoutes(app);
   const env = getEnv();
   const limitByIdentifier = app.createRateLimit({
     max: env.AUTH_LOGIN_IDENTIFIER_MAX,
@@ -41,7 +45,8 @@ export async function initAuthRoutes(app: FastifyInstance) {
     url: "/auth/login",
     schema: {
       tags: ["Auth"],
-      description: "Authenticate with email and password. Returns an access token and sets a refresh token cookie.",
+      description:
+        "Authenticate with email and password. Returns an access token and sets a refresh token cookie.",
       body: loginInputSchema,
       response: {
         200: loginResponseSchema,
@@ -51,11 +56,15 @@ export async function initAuthRoutes(app: FastifyInstance) {
       try {
         const result = await limitByIdentifier(request);
         if ("isExceeded" in result && result.isExceeded) {
-          throw Object.assign(new Error("Too many requests, please try again later"), { statusCode: 429 });
+          throw Object.assign(new Error("Too many requests, please try again later"), {
+            statusCode: 429,
+          });
         }
       } catch (error) {
         if ((error as { statusCode?: number }).statusCode === 429) throw error;
-        throw Object.assign(new Error("Authentication temporarily unavailable"), { statusCode: 503 });
+        throw Object.assign(new Error("Authentication temporarily unavailable"), {
+          statusCode: 503,
+        });
       }
     },
     handler: loginHandler,
@@ -74,11 +83,15 @@ export async function initAuthRoutes(app: FastifyInstance) {
       try {
         const result = await limitGoogleByIp(request);
         if ("isExceeded" in result && result.isExceeded) {
-          throw Object.assign(new Error("Too many requests, please try again later"), { statusCode: 429 });
+          throw Object.assign(new Error("Too many requests, please try again later"), {
+            statusCode: 429,
+          });
         }
       } catch (error) {
         if ((error as { statusCode?: number }).statusCode === 429) throw error;
-        throw Object.assign(new Error("Authentication temporarily unavailable"), { statusCode: 503 });
+        throw Object.assign(new Error("Authentication temporarily unavailable"), {
+          statusCode: 503,
+        });
       }
     },
     handler: googleLoginHandler,
@@ -104,7 +117,8 @@ export async function initAuthRoutes(app: FastifyInstance) {
     url: "/auth/refresh",
     schema: {
       tags: ["Auth"],
-      description: "Rotate the refresh token and get a new access token. Accepts the refresh token via httpOnly cookie (web) or request body (native).",
+      description:
+        "Rotate the refresh token and get a new access token. Accepts the refresh token via httpOnly cookie (web) or request body (native).",
       body: refreshInputSchema,
       response: {
         200: refreshTokenResponseSchema,
