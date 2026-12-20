@@ -22,7 +22,7 @@ export async function authGuard(request: FastifyRequest, _reply: FastifyReply): 
   } catch {
     throw new UnauthorizedError("Invalid or expired token", "INVALID_TOKEN");
   }
-  if (!payload.sid || !(await findActiveSession(request.server.prisma, payload.sid))) {
+  if (!payload.sid || !payload.sub || !(await findActiveSession(request.server.prisma, payload.sid, payload.sub))) {
     throw new UnauthorizedError("Invalid or expired token", "INVALID_TOKEN");
   }
   (request as unknown as Record<string, unknown>).userId = payload.sub;
