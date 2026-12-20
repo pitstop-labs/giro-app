@@ -58,5 +58,9 @@ export async function confirmPasswordReset(
   if (!(await updateResetPassword(app.prisma, user.id, user.passwordHash, passwordHash)))
     throw invalid();
 
-  await invalidateChallenge(app.redis, "password-reset", user.id);
+  try {
+    await invalidateChallenge(app.redis, "password-reset", user.id);
+  } catch {
+    app.log.warn("Password recovery challenge cleanup unavailable");
+  }
 }

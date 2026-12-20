@@ -56,7 +56,7 @@ const passwordRecoveryRequest = {
 const passwordRecoveryConfirmRequest = {
   method: "POST" as const,
   url: "/api/v1/auth/password-recovery/confirm",
-  payload: { email: "user@example.com", code: "123456", newPassword: "New-password-12345!" },
+  payload: { email: "user@example.com", code: "123456", newPassword: "Passwo1!" },
 };
 
 beforeEach(() => {
@@ -150,6 +150,17 @@ describe("password recovery routes", () => {
     expect(mocks.confirm).toHaveBeenCalledTimes(1);
     expect(mocks.invalidate).not.toHaveBeenCalled();
 
+    await app.close();
+  });
+
+  it("returns success when cleanup fails after the password transaction", async () => {
+    const { app, tx } = await setup();
+    const warn = vi.spyOn(app.log, "warn");
+    mocks.invalidate.mockRejectedValueOnce(new Error("redis unavailable"));
+    expect((await app.inject(passwordRecoveryConfirmRequest)).statusCode).toBe(204);
+    expect(tx.user.updateMany).toHaveBeenCalled();
+    expect(tx.session.updateMany).toHaveBeenCalled();
+    expect(warn).toHaveBeenCalled();
     await app.close();
   });
 
