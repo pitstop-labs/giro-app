@@ -27,7 +27,6 @@ apps/api/
 │   ├── modules/
 │   │   ├── auth/          # authentication, organized by flow where there is sufficient cohesion
 │   │   │   ├── challenge/ # Redis verification and password-reset codes
-│   │   │   ├── mailgun/   # email delivery through Mailgun
 │   │   │   ├── password-reset/ # password recovery routes and service
 │   │   │   ├── verification/   # authenticated email verification routes
 │   │   │   ├── login/     # password login and service tests
@@ -39,6 +38,7 @@ apps/api/
 │   │   ├── users/         # routes/schemas/service/controller/repository
 │   │   └── index.ts       # barrel (initUsersRoutes, initAuthRoutes)
 │   └── shared/
+│       ├── email/         # shared email delivery and Mailgun provider
 │       ├── errors/        # AppError + subclasses + isAppError + ErrorHandler
 │       ├── http/          # HTTP_CODE + HttpCode
 │       ├── utils/         # getPackageVersion

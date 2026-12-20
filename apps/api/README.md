@@ -153,7 +153,7 @@ mode, hashes the password with Argon2, and does not overwrite an existing accoun
 - Refresh tokens in `httpOnly`, `Secure`, `SameSite=Lax` cookies (web) or sent in the request body (native, from SecureStore)
 - Rate limiting per IP and normalized login identifier (Redis-backed in production)
 - No user enumeration: login returns generic `INVALID_CREDENTIALS` for all failures
-- New passwords require 15–128 characters; login accepts legacy passwords up to 128 characters.
+- Registration, login, password change, and recovery require 8–128 characters, including an uppercase letter, a number, and a special character.
 - CORS with explicit origin allowlist (`credentials: true`)
 - Production requires HTTPS `CORS_ORIGIN` and non-placeholder JWT secrets.
 - Login infrastructure failures return a generic `503` without exposing provider details.

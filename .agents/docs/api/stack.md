@@ -29,7 +29,7 @@ Dev: `@eslint/js`, `typescript-eslint`, `eslint`, `prettier`, `prisma`, `tsx`, `
 
 ## Scripts (run inside `apps/api`)
 
-`npm run dev` (tsx watch) · `npm run build` (tsc) · `npm start` · `npm test` (vitest) ·
+`npm run dev` (tsx watch) · `npm run build` (compile and copy public assets to `dist`) · `npm start` (run `dist/app/server.js`) · `npm test` (vitest) ·
 `npm run test:ci` (all Vitest tests) · `npm run test:watch` · `npm run lint` ·
 `npm run type-check` · `npm run validate` (= lint → type-check → test) ·
 `npm run prisma:generate|migrate|deploy|studio` · `npm run docker:up|down`.

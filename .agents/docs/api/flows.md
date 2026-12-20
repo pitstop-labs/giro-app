@@ -7,7 +7,7 @@
 
 - **Access token**: short-lived JWT (15m default) in the `Authorization: Bearer` header, verified
   by `authGuard`. Its `sid` identifies an unexpired, unrevoked session belonging to an active user;
-  the guard checks that session in the database on each protected request. Revoking or rotating the
+  the guard checks that session in the database and verifies it belongs to the token subject on each protected request. Revoking or rotating the
   session immediately invalidates its access token. Access tokens issued without `sid` are rejected;
   clients must refresh or sign in again.
 
@@ -32,7 +32,7 @@ Authenticated users request and confirm email verification through `POST /auth/v
 `POST /auth/password-recovery/confirm`; eligible users have an active account, a verified email,
 and a password. Codes are stored as hashes in Redis, expire after ten minutes, and have a resend
 cooldown and attempt limit. A successful password reset updates the password and revokes active
-sessions in a database transaction. Delivery uses Mailgun.
+sessions in a database transaction. A subsequent Redis cleanup failure is logged without reversing or misreporting the committed result. Delivery uses Mailgun.
 
 ## 1. Login
 
@@ -121,9 +121,9 @@ flowchart LR
     U --> NO[204]
 ```
 
-New passwords must be 15–128 characters. Login accepts shorter legacy passwords, with an input
-limit of 128. Login attempts are rate-limited by IP and normalized email; the identifier is stored
-as SHA-256 and the window/limit are configurable.
+Passwords for registration, login, password change, and recovery must contain 8–128 characters,
+an uppercase letter, a number, and a special character. Login attempts are rate-limited by IP and
+normalized email; the identifier is stored as SHA-256 and the window/limit are configurable.
 
 ## Conventions
 
