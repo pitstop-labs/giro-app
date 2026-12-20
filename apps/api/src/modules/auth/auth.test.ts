@@ -242,6 +242,13 @@ describe("POST /api/v1/auth/login", () => {
     expect(res.statusCode).toBe(400);
   });
 
+  it("rejects passwords that do not meet the shared policy", async () => {
+    for (const password of ["Passw1!", "password1!", "Password!", "Password1"]) {
+      const res = await login(uniqueEmail(), password);
+      expect(res.statusCode).toBe(400);
+    }
+  });
+
   it("rejects login passwords above the request limit", async () => {
     const res = await login("large-password@example.com", "x".repeat(129));
     expect(res.statusCode).toBe(400);
@@ -249,6 +256,20 @@ describe("POST /api/v1/auth/login", () => {
 });
 
 describe("GET /api/v1/auth/me", () => {
+  it("rejects an access token whose session has expired", async () => {
+    const email = uniqueEmail();
+    await registerUser(email, "StrongPassword1!");
+    const { accessToken } = (await login(email, "StrongPassword1!")).json<{ accessToken: string }>();
+    const { sid } = app.jwt.decode<{ sid: string }>(accessToken)!;
+    await app.prisma.session.update({ where: { id: sid }, data: { expiresAt: new Date(0) } });
+    const response = await app.inject({
+      method: "GET",
+      url: "/api/v1/auth/me",
+      headers: { authorization: `Bearer ${accessToken}` },
+    });
+    expect(response.statusCode).toBe(401);
+  });
+
   it("returns the authenticated user profile", async () => {
     const email = uniqueEmail();
     const password = "StrongPassword1!";

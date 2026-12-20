@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { userResponseSchema } from "./users.schema.js";
+import { passwordSchema, userResponseSchema } from "./users.schema.js";
 
 export const loginInputSchema = z.object({
   email: z
@@ -8,7 +8,7 @@ export const loginInputSchema = z.object({
     .min(1, "Informe seu e-mail")
     .email("E-mail inválido")
     .max(255),
-  password: z.string().min(1, "Informe sua senha").max(128),
+  password: passwordSchema,
 });
 
 export const googleLoginInputSchema = z.object({

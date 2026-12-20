@@ -18,14 +18,6 @@ export const emailSchema = z
   .regex(/^[^\s@]+@[^\s@]+\.[^\s@]+$/, "Informe um e-mail válido")
   .transform((value) => value.toLowerCase());
 
-export const registerInputSchema = z.object({
-  email: emailSchema,
-  password: z.string().min(15).max(128),
-  name: z.string().min(1).max(255).trim(),
-});
-
-export type RegisterInput = z.infer<typeof registerInputSchema>;
-
 export const passwordSchema = z
   .string()
   .min(8, "A senha deve ter pelo menos 8 caracteres")
@@ -33,6 +25,14 @@ export const passwordSchema = z
   .regex(/[A-Z]/, "A senha deve conter uma letra maiúscula")
   .regex(/[0-9]/, "A senha deve conter um número")
   .regex(/[^a-zA-Z0-9\s]/, "A senha deve conter um caractere especial");
+
+export const registerInputSchema = z.object({
+  email: emailSchema,
+  password: passwordSchema,
+  name: z.string().min(1).max(255).trim(),
+});
+
+export type RegisterInput = z.infer<typeof registerInputSchema>;
 
 export const changePasswordInputSchema = z.object({
   currentPassword: passwordSchema,

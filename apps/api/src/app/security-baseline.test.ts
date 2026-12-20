@@ -135,7 +135,7 @@ describe("security baseline", () => {
           method: "POST",
           url: "/api/v1/auth/login",
           remoteAddress: "203.0.113.50",
-          payload: { email: "invalid-email", password: "any-password" },
+          payload: { email: "invalid-email", password: "WrongPass1!" },
         });
       }
 
@@ -143,7 +143,7 @@ describe("security baseline", () => {
         method: "POST",
         url: "/api/v1/auth/login",
         remoteAddress: "203.0.113.50",
-        payload: { email: "invalid-email", password: "any-password" },
+        payload: { email: "invalid-email", password: "WrongPass1!" },
       });
 
       expect(limited.statusCode).toBe(429);
@@ -160,7 +160,7 @@ describe("security baseline", () => {
           method: "POST",
           url: "/api/v1/auth/login",
           remoteAddress: `192.0.2.${attempt + 1}`,
-          payload: { email, password: "any-password" },
+          payload: { email, password: "WrongPass1!" },
         });
         expect(res.statusCode).toBe(app.dbStatus.connected ? 401 : 503);
         expect(res.payload).not.toContain(email);
@@ -170,7 +170,7 @@ describe("security baseline", () => {
         method: "POST",
         url: "/api/v1/auth/login",
         remoteAddress: "198.51.100.20",
-        payload: { email: email.toUpperCase(), password: "any-password" },
+        payload: { email: email.toUpperCase(), password: "WrongPass1!" },
       });
       expect(limited.statusCode).toBe(429);
       expect(limited.payload).not.toContain(email);
@@ -180,7 +180,7 @@ describe("security baseline", () => {
         method: "POST",
         url: "/api/v1/auth/login",
         remoteAddress: "198.51.100.20",
-        payload: { email, password: "any-password" },
+        payload: { email, password: "WrongPass1!" },
       });
       expect(reset.statusCode).toBe(app.dbStatus.connected ? 401 : 503);
     });
