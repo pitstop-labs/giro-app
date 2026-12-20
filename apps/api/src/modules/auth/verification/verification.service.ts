@@ -7,7 +7,7 @@ import {
   UnauthorizedError,
 } from "../../../shared/errors/app-error.js";
 import { readFile } from "node:fs/promises";
-import { sendMail } from "../../../shared/email/email-handler";
+import { sendMail } from "../../../shared/email/email-handler.js";
 
 const template = await readFile(
   new URL("../../../public/email-templates/send-code.html", import.meta.url),

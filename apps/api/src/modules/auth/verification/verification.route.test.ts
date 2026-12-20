@@ -9,7 +9,7 @@ vi.mock("../challenge/index.js", () => ({
   createChallenge: mocks.create,
   confirmChallenge: mocks.confirm,
 }));
-vi.mock("../../../shared/email/email-handler", () => ({ sendMail: mocks.send }));
+vi.mock("../../../shared/email/email-handler.js", () => ({ sendMail: mocks.send }));
 
 async function appForTest() {
   const app = Fastify();
