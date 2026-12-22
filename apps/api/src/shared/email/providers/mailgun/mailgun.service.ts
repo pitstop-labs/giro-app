@@ -1,6 +1,6 @@
 import FormData from "form-data";
 import Mailgun from "mailgun.js";
-import type { Env } from "../../../../config/env.js";
+import type { Env } from "../../../../config/env";
 import { MailgunMessageData } from "mailgun.js/definitions";
 
 type MailgunConfig = Pick<

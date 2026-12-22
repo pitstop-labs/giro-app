@@ -1,6 +1,6 @@
 import type { FastifyInstance } from "fastify";
-import { ErrorHandler } from "../shared/errors/error-handler.js";
-import { getEnv } from "../config/env.js";
+import { ErrorHandler } from "../shared/errors/error-handler";
+import { getEnv } from "../config/env";
 
 export async function initErrorHandler(app: FastifyInstance) {
   const errorHandler = new ErrorHandler({ isProd: getEnv().NODE_ENV === "production" });

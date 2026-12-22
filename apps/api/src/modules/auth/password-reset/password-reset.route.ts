@@ -2,11 +2,11 @@ import { createHash } from "node:crypto";
 import type { FastifyInstance, FastifyRequest } from "fastify";
 import type { ZodTypeProvider } from "@fastify/type-provider-zod";
 import { z } from "zod";
-import { TooManyRequestsError } from "../../../shared/errors/app-error.js";
+import { TooManyRequestsError } from "../../../shared/errors/app-error";
 import {
   requestPasswordResetHandler,
   confirmPasswordResetHandler,
-} from "./password-reset.controller.js";
+} from "./password-reset.controller";
 import { passwordSchema, emailSchema } from "@base/contracts";
 
 export async function initPasswordResetRoutes(app: FastifyInstance) {

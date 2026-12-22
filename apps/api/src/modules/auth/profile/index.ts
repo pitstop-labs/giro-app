@@ -1,1 +1,1 @@
-export { me } from "./profile.service.js";
+export { me } from "./profile.service";

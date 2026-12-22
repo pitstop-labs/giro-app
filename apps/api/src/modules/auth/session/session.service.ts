@@ -1,15 +1,15 @@
 import type { PrismaClient } from "@prisma/client";
-import { UnauthorizedError } from "../../../shared/errors/app-error.js";
-import { getEnv } from "../../../config/env.js";
-import { formatUser } from "../auth.shared.js";
-import type { LoginResponse } from "../auth.schema.js";
+import { UnauthorizedError } from "../../../shared/errors/app-error";
+import { getEnv } from "../../../config/env";
+import { formatUser } from "../auth.shared";
+import type { LoginResponse } from "../auth.schema";
 import {
   createSession,
   findSessionByRefreshToken,
   revokeSession,
   revokeSessionIfActive,
   revokeFamily,
-} from "./session.repository.js";
+} from "./session.repository";
 
 export function createLoginSession(
   prisma: Pick<PrismaClient, "session">,

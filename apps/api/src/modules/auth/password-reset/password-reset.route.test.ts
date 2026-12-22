@@ -2,7 +2,7 @@ import Fastify from "fastify";
 import rateLimit from "@fastify/rate-limit";
 import { serializerCompiler, validatorCompiler } from "@fastify/type-provider-zod";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { initPasswordResetRoutes } from "./password-reset.route.js";
+import { initPasswordResetRoutes } from "./password-reset.route";
 
 const mocks = vi.hoisted(() => ({
   create: vi.fn(),
@@ -12,14 +12,14 @@ const mocks = vi.hoisted(() => ({
   invalidate: vi.fn(),
 }));
 
-vi.mock("../challenge/index.js", async (importOriginal) => ({
+vi.mock("../challenge/index", async (importOriginal) => ({
   ...(await importOriginal()),
   createChallenge: mocks.create,
   confirmChallenge: mocks.confirm,
   invalidateChallenge: mocks.invalidate,
 }));
 
-vi.mock("../../../shared/email/email-handler.js", () => ({ sendMail: mocks.send }));
+vi.mock("../../../shared/email/email-handler", () => ({ sendMail: mocks.send }));
 
 vi.mock("argon2", () => ({ hash: mocks.hash }));
 const valid = {

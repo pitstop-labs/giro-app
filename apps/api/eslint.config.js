@@ -18,6 +18,17 @@ export default tseslint.config(
       "@typescript-eslint/no-unused-vars": ["error", { argsIgnorePattern: "^_" }],
       "@typescript-eslint/require-await": "off",
       "@typescript-eslint/no-floating-promises": "error",
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            {
+              regex: "^\\.{1,2}/.*\\.js$",
+              message: "Use extensionless relative imports in TypeScript source.",
+            },
+          ],
+        },
+      ],
     },
   },
   {

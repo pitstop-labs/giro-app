@@ -1,8 +1,8 @@
 import type { PrismaClient } from "@prisma/client";
-import { UnauthorizedError } from "../../../shared/errors/app-error.js";
-import { findUserById } from "../../users/users.repository.js";
-import { formatUser } from "../auth.shared.js";
-import type { LoginResponse } from "../auth.schema.js";
+import { UnauthorizedError } from "../../../shared/errors/app-error";
+import { findUserById } from "../../users/users.repository";
+import { formatUser } from "../auth.shared";
+import type { LoginResponse } from "../auth.schema";
 
 export async function me(prisma: PrismaClient, userId: string): Promise<LoginResponse["user"]> {
   const user = await findUserById(prisma, userId);

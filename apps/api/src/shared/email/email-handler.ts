@@ -1,7 +1,7 @@
 import { FastifyBaseLogger } from "fastify";
-import { getEnv } from "../../config/index.js";
-import type { SendEmailType } from "./email.types.js";
-import { sendMailgunMessage } from "./providers/mailgun/index.js";
+import { getEnv } from "../../config/index";
+import type { SendEmailType } from "./email.types";
+import { sendMailgunMessage } from "./providers/mailgun/index";
 
 export async function sendMail(
   { to, subject, html, htmlVariables, text }: SendEmailType,

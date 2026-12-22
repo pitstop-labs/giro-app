@@ -1,8 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
-import { refreshAccessToken } from "./session.service.js";
-import { createSession, findSessionByRefreshToken, revokeFamily, revokeSessionIfActive } from "./session.repository.js";
+import { refreshAccessToken } from "./session.service";
+import { createSession, findSessionByRefreshToken, revokeFamily, revokeSessionIfActive } from "./session.repository";
 
-vi.mock("./session.repository.js", () => ({
+vi.mock("./session.repository", () => ({
   createSession: vi.fn(),
   findSessionByRefreshToken: vi.fn(),
   revokeFamily: vi.fn(),

@@ -1,10 +1,10 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import type { FastifyInstance } from "fastify";
 import * as argon2 from "argon2";
-import { buildApp } from "../../../app/index.js";
+import { buildApp } from "../../../app/index";
 
 const { verifyGoogleIdToken } = vi.hoisted(() => ({ verifyGoogleIdToken: vi.fn() }));
-vi.mock("./google-token.js", () => ({ verifyGoogleIdToken }));
+vi.mock("./google-token", () => ({ verifyGoogleIdToken }));
 
 
 let app: FastifyInstance;

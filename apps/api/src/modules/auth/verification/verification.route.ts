@@ -1,12 +1,12 @@
 import type { FastifyInstance, FastifyRequest } from "fastify";
 import type { ZodTypeProvider } from "@fastify/type-provider-zod";
 import { z } from "zod";
-import { authGuard } from "../auth.guard.js";
+import { authGuard } from "../auth.guard";
 import {
   createVerificationHandler,
   confirmVerificationHandler,
-} from "./verification.controller.js";
-import { TooManyRequestsError } from "../../../shared/errors/app-error.js";
+} from "./verification.controller";
+import { TooManyRequestsError } from "../../../shared/errors/app-error";
 
 const userId = (request: FastifyRequest) => (request as unknown as { userId: string }).userId;
 

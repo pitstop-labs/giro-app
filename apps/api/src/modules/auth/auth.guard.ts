@@ -1,6 +1,6 @@
 import type { FastifyReply, FastifyRequest } from "fastify";
-import { UnauthorizedError } from "../../shared/errors/app-error.js";
-import { findActiveSession } from "./session/session.repository.js";
+import { UnauthorizedError } from "../../shared/errors/app-error";
+import { findActiveSession } from "./session/session.repository";
 
 interface JwtPayload {
   sub: string;

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { sendMailgunMessage } from "./mailgun.service.js";
+import { sendMailgunMessage } from "./mailgun.service";
 const sdk = vi.hoisted(() => ({ create: vi.fn(), client: vi.fn() }));
 vi.mock("mailgun.js", () => ({
   default: class {

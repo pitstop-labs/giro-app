@@ -1,8 +1,8 @@
 import type { FastifyInstance } from "fastify";
 import type { ZodTypeProvider } from "@fastify/type-provider-zod";
-import { registerInputSchema, userResponseSchema, changePasswordInputSchema } from "./users.schema.js";
-import { registerHandler, changePasswordHandler } from "./users.controller.js";
-import { authGuard } from "../auth/auth.guard.js";
+import { registerInputSchema, userResponseSchema, changePasswordInputSchema } from "./users.schema";
+import { registerHandler, changePasswordHandler } from "./users.controller";
+import { authGuard } from "../auth/auth.guard";
 
 export async function initUsersRoutes(app: FastifyInstance) {
   app.withTypeProvider<ZodTypeProvider>().route({

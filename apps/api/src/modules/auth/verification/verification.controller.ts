@@ -1,5 +1,5 @@
 import type { FastifyReply, FastifyRequest } from "fastify";
-import { createVerification, confirmVerification } from "./verification.service.js";
+import { createVerification, confirmVerification } from "./verification.service";
 
 const userId = (request: FastifyRequest) => (request as unknown as { userId: string }).userId;
 

@@ -1,1 +1,1 @@
-export { sendMailgunMessage } from "./mailgun.service.js";
+export { sendMailgunMessage } from "./mailgun.service";

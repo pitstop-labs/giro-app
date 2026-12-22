@@ -1,9 +1,9 @@
 import type { PrismaClient } from "@prisma/client";
-import { AppError, ConflictError, UnauthorizedError } from "../../../shared/errors/app-error.js";
-import { findUserByGoogleSub } from "../../users/users.repository.js";
-import { createLoginSession } from "../session/session.service.js";
-import type { LoginResponse } from "../auth.schema.js";
-import { verifyGoogleIdToken } from "./google-token.js";
+import { AppError, ConflictError, UnauthorizedError } from "../../../shared/errors/app-error";
+import { findUserByGoogleSub } from "../../users/users.repository";
+import { createLoginSession } from "../session/session.service";
+import type { LoginResponse } from "../auth.schema";
+import { verifyGoogleIdToken } from "./google-token";
 
 export async function loginWithGoogle(
   prisma: PrismaClient,
