@@ -1,6 +1,3 @@
-import { spawn, type ChildProcess } from "node:child_process";
-import { existsSync, mkdtempSync, rmSync } from "node:fs";
-import { join } from "node:path";
 import { Redis } from "ioredis";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import {
@@ -11,20 +8,8 @@ import {
 } from "./challenge.service.js";
 
 let redis: Redis;
-let server: ChildProcess;
-let directory: string;
 beforeAll(async () => {
-  directory = mkdtempSync(join("/tmp", "gc-"));
-  const socket = join(directory, "redis.sock");
-  server = spawn(
-    "redis-server",
-    ["--port", "0", "--unixsocket", socket, "--save", "", "--appendonly", "no"],
-    { stdio: "ignore" },
-  );
-  for (let attempt = 0; attempt < 100 && !existsSync(socket); attempt++) {
-    await new Promise((resolve) => setTimeout(resolve, 10));
-  }
-  redis = new Redis({ path: socket, retryStrategy: (times) => (times < 30 ? 20 : null) });
+  redis = new Redis(process.env.REDIS_URL!);
   await redis.ping();
 });
 beforeEach(async () => {
@@ -32,8 +17,6 @@ beforeEach(async () => {
 });
 afterAll(() => {
   redis?.disconnect();
-  server?.kill();
-  if (directory) rmSync(directory, { recursive: true, force: true });
 });
 
 describe("authentication challenges", () => {
