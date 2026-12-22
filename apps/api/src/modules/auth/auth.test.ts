@@ -95,6 +95,12 @@ describe("POST /api/v1/auth/login", () => {
       user: { id: string; email: string; name: string; active: boolean };
     }>();
     expect(typeof body.accessToken).toBe("string");
+    const session = await app.prisma.session.findFirst({
+      where: {
+        refreshTokenHash: createHash("sha256").update(body.refreshToken).digest("hex"),
+      },
+    });
+    expect(app.jwt.decode<{ sid: string }>(body.accessToken)?.sid).toBe(session?.id);
     expect(typeof body.refreshToken).toBe("string");
     expect(body.accessToken.split(".").length).toBe(3);
     expect(body.user.email).toBe(email);
@@ -236,6 +242,13 @@ describe("POST /api/v1/auth/login", () => {
     expect(res.statusCode).toBe(400);
   });
 
+  it("rejects passwords that do not meet the shared policy", async () => {
+    for (const password of ["Passw1!", "password1!", "Password!", "Password1"]) {
+      const res = await login(uniqueEmail(), password);
+      expect(res.statusCode).toBe(400);
+    }
+  });
+
   it("rejects login passwords above the request limit", async () => {
     const res = await login("large-password@example.com", "x".repeat(129));
     expect(res.statusCode).toBe(400);
@@ -243,6 +256,20 @@ describe("POST /api/v1/auth/login", () => {
 });
 
 describe("GET /api/v1/auth/me", () => {
+  it("rejects an access token whose session has expired", async () => {
+    const email = uniqueEmail();
+    await registerUser(email, "StrongPassword1!");
+    const { accessToken } = (await login(email, "StrongPassword1!")).json<{ accessToken: string }>();
+    const { sid } = app.jwt.decode<{ sid: string }>(accessToken)!;
+    await app.prisma.session.update({ where: { id: sid }, data: { expiresAt: new Date(0) } });
+    const response = await app.inject({
+      method: "GET",
+      url: "/api/v1/auth/me",
+      headers: { authorization: `Bearer ${accessToken}` },
+    });
+    expect(response.statusCode).toBe(401);
+  });
+
   it("returns the authenticated user profile", async () => {
     const email = uniqueEmail();
     const password = "StrongPassword1!";
@@ -261,6 +288,15 @@ describe("GET /api/v1/auth/me", () => {
     const body = res.json<{ id: string; email: string; name: string }>();
     expect(body.email).toBe(email);
     expect(body.name).toBe("Test");
+    const session = await app.prisma.session.findFirst({ where: { revokedAt: null } });
+    expect(session).toBeDefined();
+    await app.prisma.session.update({ where: { id: session!.id }, data: { revokedAt: new Date() } });
+    const revoked = await app.inject({
+      method: "GET",
+      url: "/api/v1/auth/me",
+      headers: { authorization: `Bearer ${accessToken}` },
+    });
+    expect(revoked.statusCode).toBe(401);
     expect((body as Record<string, unknown>).password).toBeUndefined();
   });
 
@@ -468,7 +504,12 @@ describe("POST /api/v1/auth/refresh", () => {
     const res = await refreshWithBody(refreshToken);
 
     expect(res.statusCode).toBe(200);
-    expect(res.json<{ accessToken: string }>().accessToken.split(".").length).toBe(3);
+    const accessToken = res.json<{ accessToken: string }>().accessToken;
+    expect(accessToken.split(".").length).toBe(3);
+    const rotatedSession = await app.prisma.session.findFirst({
+      where: { refreshTokenHash: createHash("sha256").update(res.json<{ refreshToken: string }>().refreshToken).digest("hex") },
+    });
+    expect(app.jwt.decode<{ sid: string }>(accessToken)?.sid).toBe(rotatedSession?.id);
 
     const sessions = await app.prisma.session.findMany();
     expect(sessions.length).toBe(2);

@@ -110,7 +110,7 @@ See `.opencode/skills/web-to-react-native/SKILL.md` for the full guardrails.
 ## Clean Code: React / React Native
 
 > Framework-specific Clean Code rules. The general, language-agnostic rules live in
-> [`../../code-standards.md`](../../code-standards.md) and apply here too.
+> [`../../code-standards.md`](../code-standards.md) and apply here too.
 
 ### Component extraction
 

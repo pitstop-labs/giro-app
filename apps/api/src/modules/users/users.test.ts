@@ -134,18 +134,25 @@ describe("POST /api/v1/users/register", () => {
     expect(res.statusCode).toBe(400);
   });
 
-  it("requires 15 characters for new passwords and accepts at least 64", async () => {
+  it("accepts passwords of 8 and 64 characters that meet composition rules", async () => {
     const tooShort = await app.inject({
       method: "POST",
       url: "/api/v1/users/register",
-      payload: { email: uniqueEmail(), password: "x".repeat(14), name: "Test" },
+      payload: { email: uniqueEmail(), password: "Passw1!", name: "Test" },
     });
     expect(tooShort.statusCode).toBe(400);
+
+    const minimum = await app.inject({
+      method: "POST",
+      url: "/api/v1/users/register",
+      payload: { email: uniqueEmail(), password: "Passwo1!", name: "Test" },
+    });
+    expect(minimum.statusCode).toBe(201);
 
     const longEnough = await app.inject({
       method: "POST",
       url: "/api/v1/users/register",
-      payload: { email: uniqueEmail(), password: "x".repeat(64), name: "Test" },
+      payload: { email: uniqueEmail(), password: `A1!${"x".repeat(61)}`, name: "Test" },
     });
     expect(longEnough.statusCode).toBe(201);
   });
@@ -210,7 +217,7 @@ describe("PUT /api/v1/users/change-password", () => {
       method: "PUT",
       url: "/api/v1/users/change-password",
       headers: { authorization: `Bearer ${accessToken}` },
-      payload: { currentPassword: password, newPassword: "NewStrongPassword2!" },
+      payload: { currentPassword: password, newPassword: "Passwo1!" },
     });
 
     expect(res.statusCode).toBe(204);
@@ -223,7 +230,7 @@ describe("PUT /api/v1/users/change-password", () => {
     expect(oldRefresh.statusCode).toBe(401);
 
     // Verify new password works
-    const newLogin = await login(app, email, "NewStrongPassword2!");
+    const newLogin = await login(app, email, "Passwo1!");
     expect(newLogin.statusCode).toBe(200);
 
     // Verify old password no longer works
@@ -298,7 +305,7 @@ describe("PUT /api/v1/users/change-password", () => {
     expect(res.statusCode).toBe(400);
   });
 
-  it("accepts a 64-character new password", async () => {
+  it("accepts a 64-character new password that meets composition rules", async () => {
     const email = uniqueEmail();
     const password = "StrongPassword1!";
     await registerUser(app, email, password);
@@ -309,7 +316,7 @@ describe("PUT /api/v1/users/change-password", () => {
       method: "PUT",
       url: "/api/v1/users/change-password",
       headers: { authorization: `Bearer ${accessToken}` },
-      payload: { currentPassword: password, newPassword: "x".repeat(64) },
+      payload: { currentPassword: password, newPassword: `X1!${"x".repeat(61)}` },
     });
 
     expect(res.statusCode).toBe(204);

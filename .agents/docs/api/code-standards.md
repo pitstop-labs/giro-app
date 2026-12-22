@@ -1,61 +1,62 @@
-# Code standards da API (`apps/api`) — Contexto para IA
+# API Code Standards (`apps/api`) — AI Context
 
-> Convenções de escrita para `apps/api/src`. Refletem o que já está no código (ex-ADR-0014,
-> rejeitada) e o espírito modular do monorepo. Em conflito com uma ADR, **a ADR vence**.
+> Coding conventions for `apps/api/src`. They reflect the current code (former ADR-0014, rejected)
+> and the monorepo's modular approach. ADRs prevail in any conflict.
 
-## Organização de módulos
+## Module organization
 
-- Um módulo = um domínio coeso, em `src/modules/<dominio>/` (hoje: `auth`, `users`).
-- cada módulo possui: `*.route.ts`, `*.schema.ts`, `*.service.ts`, `*.controller.ts`,
-  `*.repository.ts` (+ `*.guard.ts` quando há proteção de rota).
-- **Barrels**: toda pasta que exporta arquivos tem um `index.ts` re-exportando. Rotas registradas
-  no composition root via barrels (`../modules/index.js`).
-- **Named exports** apenas; sem `export default`.
-- **Um arquivo por responsabilidade** (ex.: service ≠ controller).
+- One module represents one cohesive domain in `src/modules/<domain>/` (currently `auth`, `users`).
+- Each module may contain `*.route.ts`, `*.schema.ts`, `*.service.ts`, `*.controller.ts`,
+  `*.repository.ts`, and `*.guard.ts` when route protection is needed.
+- **Barrels:** every folder exporting files has an `index.ts` re-exporting them. Register routes in
+  the composition root through barrels (`../modules/index.js`).
+- Use **named exports** only; no `export default`.
+- Use **one file per responsibility** (for example, service ≠ controller).
 
-## Camadas e direção de dependência
+## Layers and dependency direction
 
-`route → controller → service → repository`; schemas/guard são consultados pelas rotas.
-`shared` não importa de módulos; módulos não importam internos de outros módulos além do barrel.
+`route → controller → service → repository`; routes consult schemas/guards.
+`shared` never imports from modules; modules do not import another module's internals except through
+its barrel.
 
-| Responsabilidade | Arquivo |
+| Responsibility | File |
 |---|---|
-| Registrar rota Fastify (`.route(...)`) e guards | `*.route.ts` |
-| Schemas Zod de input/response | `*.schema.ts` |
-| Handler HTTP (extrai input, chama service, responde/cookie) | `*.controller.ts` |
-| Regras de negócio / orquestração | `*.service.ts` |
-| Acesso a dados (Prisma) | `*.repository.ts` |
-| Verificação de autenticação (`preHandler`) | `*.guard.ts` |
+| Register Fastify route (`.route(...)`) and guards | `*.route.ts` |
+| Zod input/response schemas | `*.schema.ts` |
+| HTTP handler (extract input, call service, respond/set cookie) | `*.controller.ts` |
+| Business rules/orchestration | `*.service.ts` |
+| Data access (Prisma) | `*.repository.ts` |
+| Authentication check (`preHandler`) | `*.guard.ts` |
 
-## Schemas Zod
+## Zod schemas
 
-- Schemas em `<dominio>/schemas/*Schema.ts`, nomeados `nomeSchema` (ex.: `loginInputSchema`,
-  `userResponseSchema`).
-- Tipos derivados dos schemas via `z.infer<typeof schema>`; nomes PascalCase (ex.: `UserResponse`,
-  `RegisterInput`).
-- `@fastify/type-provider-zod` valida input e serializa response automaticamente
+- Put schemas in `<domain>/schemas/*Schema.ts` and name them `nameSchema` (for example,
+  `loginInputSchema`, `userResponseSchema`).
+- Derive types from schemas with `z.infer<typeof schema>`; use PascalCase names (for example,
+  `UserResponse`, `RegisterInput`).
+- `@fastify/type-provider-zod` validates input and serializes responses automatically
   (`app.withTypeProvider<ZodTypeProvider>().route(...)`).
 
-## Erros
+## Errors
 
-- Centralizados em `src/shared/errors` (`AppError` + `BadRequestError`, `UnauthorizedError`,
+- Centralized in `src/shared/errors` (`AppError` + `BadRequestError`, `UnauthorizedError`,
   `ForbiddenError`, `NotFoundError`, `ConflictError`, `TooManyRequestsError`, `isAppError`).
-- **`ErrorHandler`** (`src/shared/errors/error-handler.ts`) é a classe centralizadora que mapeia
-  qualquer erro → resposta **sempre `{ code, message }`** (AppError usa `.code`/`.statusCode`,
-  validação → 400, 429 → `TOO_MANY_REQUESTS`, 401 → `UNAUTHORIZED`, fallback → 500
-  `INTERNAL_SERVER_ERROR`, not-found → 404 `NOT_FOUND`). Ligada no plugin `error-handler.ts`.
-- HTTP codes via `HTTP_CODE` (`src/shared/http`). Nunca `res.status(500)` ad hoc — use o
-  error-handler global.
+- **`ErrorHandler`** (`src/shared/errors/error-handler.ts`) maps errors to a consistent
+  `{ code, message }` response (AppError uses `.code`/`.statusCode`, validation → 400, 429 →
+  `TOO_MANY_REQUESTS`, 401 → `UNAUTHORIZED`, fallback → 500 `INTERNAL_SERVER_ERROR`, not found →
+  404 `NOT_FOUND`). It is registered by the `error-handler.ts` plugin.
+- Use `HTTP_CODE` from `src/shared/http` for HTTP codes. Never use ad hoc `res.status(500)`; rely
+  on the global error handler.
 
-## Estilo
+## Style
 
-- ESLint + typescript-eslint (recommended): `no-explicit-any` é erro, `no-unused-vars` ignora
-  `^_`, `no-floating-promises` é erro. Prettier (semi, trailingComma all, printWidth 100).
-- Imports: pacotes primeiro, depois relativos; prefira barrels a caminhos profundos.
-- `type` fields ficam com `type` module e imports explícitos de `.js` nos caminhos relativos TS.
+- ESLint + typescript-eslint (recommended): `no-explicit-any` is an error; `no-unused-vars` ignores
+  `^_`; `no-floating-promises` is an error. Prettier (semi, trailingComma all, printWidth 100).
+- Imports: packages first, then relative; prefer barrels over deep paths.
+- `type` fields use the `type` module and explicit `.js` extensions for relative TypeScript imports.
 
-## Validação
+## Validation
 
-- `npm run validate` (lint → type-check → test) deve estar verde antes de concluir.
-- Upgrade de dependências/Prisma: rode `prisma:generate` (o client não é gerado em workspace
-  novo); mantenha `docker compose up` para os testes de integração.
+- `npm run validate` (lint → type-check → test) must pass before completion.
+- After dependency/Prisma upgrades, run `prisma:generate` (the client is not generated in a new
+  workspace); keep `docker compose up` for integration tests.

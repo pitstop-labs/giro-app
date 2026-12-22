@@ -1,17 +1,17 @@
-# Arquitetura da Plataforma Mobile — Contexto para IA
+# Mobile Platform Architecture — AI Context
 
-> Deepens the common [`.agents/AGENTS.md`](../AGENTS.md) index and the root
+> Deepens the common [`.agents/AGENTS.md`](../../AGENTS.md) index and the root
 > [AGENTS.md](../../AGENTS.md). Everything here traces to the ADRs and checks
 > against the code in `apps/mobile/src/`. The original `docs/architecture/` guides were
 > consolidated into this folder and the ADR texts are archived in git history.
 
-## Layout de código (como está construído)
+## Code layout (current implementation)
 
-Fluxo canônico: `Screen → Hooks/Controllers → Services/Use Cases → shared/api → Backend`.
+Canonical flow: `Screen → Hooks/Controllers → Services/Use Cases → shared/api → Backend`.
 
 ```mermaid
 flowchart LR
-    subgraph M["src/modules/<dominio>"]
+    subgraph M["src/modules/<domain>"]
         S["Screen"] --> H["Hooks / Controllers"]
         H --> SV["Services / Use Cases"]
     end
@@ -23,71 +23,71 @@ flowchart LR
     H -.-> ST["state (Jotai)"]
 ```
 
-### `src/modules/` (existentes no código)
+### `src/modules/` (currently implemented)
 
-| Módulo     | Conteúdo                                                                                                                                                         |
+| Module     | Contents                                                                                                                                                         |
 | ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `auth`     | hooks (`useLogin`, `useLoginForm`, `useLogout`), `schemas/loginSchema`, `screens/LoginScreen`, `services/AuthService`, `types/auth`, `bootstrap.ts`, `__tests__` |
 | `home`     | `screens/HomeScreen`                                                                                                                                             |
-| `history`  | `components/HistoryRow`, `screens/HistoryScreen` (lista virtualizada de referência, 500 itens)                                                                   |
+| `history`  | `components/HistoryRow`, `screens/HistoryScreen` (reference virtualized list, 500 items)                                                                   |
 | `settings` | `screens/SettingsScreen`                                                                                                                                         |
 
-Documentados como futuros: `user`, `chat` (ver ADR-0006).
+Documented as future modules: `user`, `chat` (ver ADR-0006).
 
-### `src/shared/` (subpastas reais)
+### `src/shared/` (actual subfolders)
 
 `api` · `components/form` · `components/keyboard` (`KeyboardScreen`) ·
 `components/list` (`ListScreen`, `DataList`/FlashList) · `components/safe-area` (`SafeAreaScreen`) ·
-`config` · `design-system` (tokens + componentes) · `hooks` (`useZodForm`) · `navigation`
+`config` · `design-system` (tokens + components) · `hooks` (`useZodForm`) · `navigation`
 (`router`, `deepLinks`) · `observability` (`sentry`, `sanitize`, `safeLog`, `reporter`) ·
 `providers` (`AppProviders`) · `query` (`queryClient`) · `session` (`secureStore`,
 `sessionStorage`) · `state` (`sessionAtom`, `sessionManager`, `useSession`) · `utils` (`cn`).
 
-### Responsabilidades por camada
+### Layer responsibilities
 
-| Camada             | Responsabilidade                                      | Proibido                                              |
+| Layer              | Responsibility                                        | Forbidden                                             |
 | ------------------ | ----------------------------------------------------- | ----------------------------------------------------- |
-| Screen             | Renderizar UI e delegar ao hook                       | Regra de negócio; chamada direta à API                |
-| Hooks/Controllers  | Coordenar estado e comportamento da UI                | Regras de domínio complexas; acesso direto ao `fetch` |
-| Services/Use Cases | Encapsular chamadas, regras e integrações             | Importar componentes React                            |
-| API Client         | Transporte HTTP, headers, erros, tokens, cancelamento | Conhecer domínios específicos                         |
+| Screen             | Render UI and delegate to a hook                      | Business logic; direct API calls                      |
+| Hooks/Controllers  | Coordinate UI state and behavior                       | Complex domain rules; direct `fetch` access           |
+| Services/Use Cases | Encapsulate calls, rules, and integrations             | Import React components                               |
+| API Client         | HTTP transport, headers, errors, tokens, cancellation | Know specific domains                                 |
 
-Direção de dependência: `modules → shared`; `shared` **nunca** importa de módulos.
+Dependency direction: `modules → shared`; `shared` **never** imports from modules.
 
-## Estado
+## State
 
-| Tipo               | Solução                                                                  |
+| Type               | Solution                                                                  |
 | ------------------ | ------------------------------------------------------------------------ |
 | Local              | `useState` / `useReducer`                                                |
-| Servidor/cache     | TanStack Query (queries, mutations, `useInfiniteQuery` + `onEndReached`) |
-| Global client-side | Jotai (`sessionAtom`) — **nunca** cache de servidor                      |
-| Formulários        | React Hook Form + Zod (`useZodForm`, schemas em `schemas/`)              |
+| Server/cache     | TanStack Query (queries, mutations, `useInfiniteQuery` + `onEndReached`) |
+| Global client-side | Jotai (`sessionAtom`) — **never** server cache                         |
+| Forms              | React Hook Form + Zod (`useZodForm`, schemas in `schemas/`)             |
 
-Defaults do `queryClient` (`@/shared/query`): retry 1, `staleTime` 30s, `gcTime` 5min,
-`refetchOnWindowFocus` false; mutations retry 0. Erros reportados ao Sentry com `queryKey` sanitizado.
+`queryClient` defaults (`@/shared/query`): retry 1, `staleTime` 30s, `gcTime` 5min,
+`refetchOnWindowFocus` false; mutations retry 0. Errors are reported to Sentry with a sanitized `queryKey`.
 
-## Navegação e nativa (ADR-0010)
+## Navigation and native experience (ADR-0010)
 
-- `SafeAreaProvider` uma vez no root layout; telas usam `SafeAreaScreen`.
+- `SafeAreaProvider` once in the root layout; screens use `SafeAreaScreen`.
 - `KeyboardScreen` = KeyboardAvoidingView + ScrollView + SafeAreaScreen; iOS `behavior="padding"`,
-  Android sem `behavior`; `keyboardShouldPersistTaps="handled"`. Chats: estratégia própria.
+  Android without `behavior`; `keyboardShouldPersistTaps="handled"`. Chats use their own strategy.
 - Helper `navigation` (`@/shared/navigation`): `push`, `replace` (auth/logout), `back`, `present`.
 - Deep links: scheme `giro`, `parseDeepLink` + `useDeepLink`, **allowlist** (`/`, `/login`, `/settings`).
-- Gestures: `GestureHandlerRootView` na raiz; RN Gesture Handler + Reanimated; `Sheet` é referência.
+- Gestures: `GestureHandlerRootView` at the root; RN Gesture Handler + Reanimated; `Sheet` is the reference.
 
-## Listas (ADR-0011)
+## Lists (ADR-0011)
 
-- Pequenas/finitas: `ScrollView`/`ListScreen`. Longas/datasets/chats: `DataList` (FlashList).
-- Paginação `useInfiniteQuery`; `keyExtractor` estável (id, nunca index); `renderItem` memoizado.
-- FlashList v2 auto-mede (sem `estimatedItemSize`); `getItemType`/`overrideItemLayout` p/ alturas variáveis.
+- Small/finite lists: `ScrollView`/`ListScreen`. Long lists/datasets/chats: `DataList` (FlashList).
+- Paginate with `useInfiniteQuery`; use a stable `keyExtractor` (ID, never index) and memoized `renderItem`.
+- FlashList v2 measures automatically (no `estimatedItemSize`); use `getItemType`/`overrideItemLayout` for variable heights.
 
-## Ambientes (ADR-0005)
+## Environments (ADR-0005)
 
-| Ambiente    | EAS profile   | Channel      | Identificador   |
+| Environment | EAS profile   | Channel      | Identifier      |
 | ----------- | ------------- | ------------ | --------------- |
 | Development | `development` | —            | configured bundle base + `.dev` |
 | Preview     | `preview`     | `preview`    | configured bundle base + `.preview` |
 | Production  | `production`  | `production` | configured bundle base |
 
-`runtimeVersion: {policy: 'fingerprint'}` → mudança nativa = novo build; JS/assets = OTA.
-Canais isolados. `EXPO_PUBLIC_ENV` resolve o ambiente.
+`runtimeVersion: {policy: 'fingerprint'}` → native change requires a new build; JS/assets = OTA.
+Channels are isolated. `EXPO_PUBLIC_ENV` resolves the environment.

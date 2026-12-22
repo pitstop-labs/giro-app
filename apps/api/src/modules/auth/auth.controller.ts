@@ -1,6 +1,9 @@
 import type { FastifyReply, FastifyRequest } from "fastify";
 import type { GoogleLoginInput, LoginInput } from "./auth.schema.js";
-import { login, loginWithGoogle, me, refreshAccessToken, revokeTokens } from "./auth.service.js";
+import { login } from "./login/index.js";
+import { loginWithGoogle } from "./google/index.js";
+import { me } from "./profile/index.js";
+import { refreshAccessToken, revokeTokens } from "./session/index.js";
 import { getEnv } from "../../config/env.js";
 import { UnauthorizedError } from "../../shared/errors/app-error.js";
 import { HTTP_CODE } from "../../shared/http/codes.js";

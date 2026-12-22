@@ -1,87 +1,88 @@
-# Monorepo — Contexto para IA
+# Monorepo — AI Context
 
-> Estrutura do monorepo, workspaces e integração contínua. Fonte: root `package.json`,
+> Monorepo structure, workspaces, and continuous integration. Sources: root `package.json`,
 > `package-lock.json`, `.github/workflows/ci.yml`, ADR-0002.
 
 ## Layout
 
 ```
 giro-app/
-├── .agents/          # documentação de contexto (comum + mobile/ + api/)
+├── .agents/          # context documentation (common + mobile/ + api/)
 ├── .github/workflows/ci.yml
 ├── apps/
-│   ├── mobile/       # app React Native/Expo (@base/mobile)
-│   └── api/          # backend Fastify (@base/api) — trazido como base
+│   ├── mobile/       # React Native/Expo app (@base/mobile)
+│   └── api/          # Fastify backend (@base/api) — brought in as a base
 ├── packages/
-│   └── contracts/    # fonte de verdade única dos contratos (@base/contracts)
-├── package.json      # workspaces + scripts root
-└── package-lock.json # lockfile canônico (root-only)
+│   └── contracts/    # single source of truth for contracts (@base/contracts)
+├── package.json      # workspaces + root scripts
+└── package-lock.json # canonical lockfile (root only)
 ```
 
 ## Workspaces (npm)
 
-O root `package.json` declara:
+The root `package.json` declares:
 
 ```json
 "workspaces": ["apps/*", "packages/*"]
 ```
 
-- **Lockfile canônico na raiz** (`package-lock.json`). Não existem `package-lock.json` dentro de
-  `apps/*`/`packages/*`.
-- `npm install`/`npm ci` rodam **na raiz**; dependências são hoisted para a raiz
+- **Canonical lockfile at the root** (`package-lock.json`). There are no `package-lock.json`
+  files inside `apps/*` or `packages/*`.
+- Run `npm install`/`npm ci` **from the root**; dependencies are hoisted to the root
   `node_modules`.
-- Cada workspace tem `"name": "@base/…"` (ex.: `@base/mobile`, `@base/api`, `@base/contracts`) e
-  `"engines": { "node": ">=22" }`.
+- Each workspace has a name such as `@base/mobile`, `@base/api`, or `@base/contracts` and
+  declares `"engines": { "node": ">=22" }`.
 
-## Scripts root
+## Root scripts
 
-| Script | Equivalente por workspace |
+| Script | Workspace equivalent |
 |---|---|
-| `build:contracts` | `npm run build` (@base/contracts) |
-| `dev:mobile` | `npm start` (@base/mobile) |
+| `build:contracts` | `npm run build` (`@base/contracts`) |
+| `dev:mobile` | `npm start` (`@base/mobile`) |
 | `prepare:api` | start/wait for Docker services and apply API migrations |
 | `dev:api` | `prepare:api` + contracts build + API dev server |
-| `build:api` | `npm run build` (@base/api) |
+| `build:api` | `npm run build` (`@base/api`) |
 | `lint:mobile` / `lint:api` | `npm run lint` |
 | `typecheck:mobile` / `typecheck:api` | `npm run typecheck` / `type-check` |
 | `test:mobile` / `test:api` | `npm test` |
 | `validate:mobile` / `validate:api` | `npm run validate` |
 
-> Os scripts usam `--workspace=@base/...`. Ex.: `npm run validate:api`.
-> `dev:*`, `build:api`, `typecheck:*`, `test:*` e `validate:*` encadeiam `build:contracts` antes de
-> rodar (o `dist` dos contratos precisa existir para tsc/metro resolver o pacote).
+> Scripts use `--workspace=@base/...`. Example: `npm run validate:api`.
+> `dev:*`, `build:api`, `typecheck:*`, `test:*`, and `validate:*` run `build:contracts` first
+> (the contracts' `dist` must exist for tsc/metro to resolve the package).
 
 ## CI (`.github/workflows/ci.yml`)
 
-Três jobs:
+Three jobs:
 
-1. **secret-scanning** — Gitleaks (todos).
+1. **secret-scanning** — Gitleaks (all changes).
 2. **mobile** — `apps/mobile`: lint → typecheck → tests.
 3. **api** — `apps/api`: Postgres/Redis services → `prisma generate` → lint → type-check →
-   migrations → `test:ci` (todos os testes Vitest).
+   migrations → `test:ci` (all Vitest tests).
 
-Ambos os jobs instalam na raiz (`npm ci --legacy-peer-deps`, `working-directory: .`) usando o
-`package-lock.json` da raiz como `cache-dependency-path`.
+Both jobs install from the root (`npm ci --legacy-peer-deps`, `working-directory: .`) and use the
+root `package-lock.json` as `cache-dependency-path`.
 
-## Contratos compartilhados (`packages/contracts`)
+## Shared contracts (`packages/contracts`)
 
-Fonte de verdade única e type-safe da comunicação front/back (`@base/contracts`). Separa os
-schemas por domínio (`src/users.schema.ts`, `src/auth.schema.ts`) e os reexporta num barrel
-(`src/index.ts`). **Não usa ts-rest** (ADR-0014 rejeitada): a API segue Fastify + zod e consome os
-schemas diretamente; `apps/api` (schemas `auth`/`users`) e `apps/mobile` (login, sessão) importam
-do mesmo pacote — se um contrato mudar, ambos devem mudar juntos.
+This is the single type-safe source of truth for front-end/back-end communication
+(`@base/contracts`). It separates schemas by domain (`src/users.schema.ts`, `src/auth.schema.ts`)
+and re-exports them from a barrel (`src/index.ts`). **It does not use ts-rest** (ADR-0014 was
+rejected): the API uses Fastify + Zod and consumes the schemas directly. `apps/api` (`auth`/`users`
+schemas) and `apps/mobile` (login, session) import the same package, so changes to a contract must
+be reflected in both.
 
-- O pacote emite `dist/` (`npm run build:contracts`) e os `exports`/`main`/`types` apontam para
-  `dist` — necessário para o build (`tsc`) do `apps/api`. Dev (tsx/metro) lê o `dist` normalmente.
-- `prepare` reconstrói o `dist` no `npm install`; os scripts root e os `pre*` dos apps já encadeiam
-  o build dos contratos (veja a tabela de scripts).
+- The package emits `dist/` (`npm run build:contracts`) and its `exports`/`main`/`types` point to
+  `dist`, as required by the `apps/api` (`tsc`) build. Dev (tsx/metro) also reads `dist`.
+- `prepare` rebuilds `dist` during `npm install`; root and app `pre*` scripts already chain the
+  contracts build (see the scripts table).
 
-## Convenções
+## Conventions
 
-- Instalar/atualizar dependências sempre na raiz; nunca rodar `npm install` dentro de um
-  workspace (gera lockfile local indesejado).
-- Mudanças nativas no mobile exigem novo build (fingerprint) — nunca via OTA.
-- Manter `apps/*` e `packages/*` com `"private": true` e identidade `@base/*`.
+- Install or update dependencies from the root; never run `npm install` inside a workspace (it
+  creates an unwanted local lockfile).
+- Native mobile changes require a new build (fingerprint); never ship them through OTA.
+- Keep `apps/*` and `packages/*` `"private": true` and retain the `@base/*` identity.
 
-Veja também: [`secrets.md`](./secrets.md) (comum) e os pontos de entrada por app
+See also [`secrets.md`](./secrets.md) (common guidance) and each app's entry points
 ([`mobile/AGENTS.md`](./mobile/AGENTS.md), [`api/AGENTS.md`](./api/AGENTS.md)).

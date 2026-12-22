@@ -1,0 +1,15 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Debug API",
+      "type": "node",
+      "request": "launch",
+      "cwd": "${workspaceFolder}/apps/api",
+      "runtimeArgs": ["--import", "tsx", "--env-file=.env"],
+      "program": "${workspaceFolder}/apps/api/src/app/server.ts",
+      "preLaunchTask": "build:contracts",
+      "skipFiles": ["<node_internals>/**"]
+    }
+  ]
+}

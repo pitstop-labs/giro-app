@@ -40,6 +40,7 @@ export async function buildApp() {
   await initPrisma(app);
   await initRedis(app);
   await initRateLimit(app);
+  await initSwagger(app);
 
   await app.register(
     async (v1) => {
@@ -48,8 +49,6 @@ export async function buildApp() {
     },
     { prefix: "/api/v1" },
   );
-
-  await initSwagger(app);
 
   app.get("/health", async (_request, reply) => {
     reply.send({ status: "ok", timestamp: new Date().toISOString() });

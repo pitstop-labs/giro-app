@@ -10,12 +10,9 @@ export {
   type RefreshTokenResponse,
   type TokenPayload,
 } from "./auth.schema.js";
-export { login, me, refreshAccessToken, revokeTokens } from "./auth.service.js";
-export {
-  createSession,
-  findSessionByRefreshToken,
-  revokeSession,
-  revokeFamily,
-} from "./session.repository.js";
+export { login } from "./login/index.js";
+export { loginWithGoogle } from "./google/index.js";
+export { me } from "./profile/index.js";
+export { refreshAccessToken, revokeTokens } from "./session/index.js";
 export { loginHandler, meHandler, refreshTokenHandler, logoutHandler } from "./auth.controller.js";
 export { authGuard } from "./auth.guard.js";

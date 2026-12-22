@@ -1,9 +1,9 @@
-# Fluxos-Chave — Contexto para IA
+# Key Flows — AI Context
 
 > Diagramas Mermaid dos fluxos centrais. Fonte: ADR-0003 (auth), ADR-0005 (ambientes/EAS),
-> `@/shared/api` e `@/shared/session` (código). Convenções de erro/loading no fim.
+> `@/shared/api` and `@/shared/session` (code). Error/loading conventions are at the end.
 
-## 1. Login e hidratação de sessão
+## 1. Login and session hydration
 
 ```mermaid
 sequenceDiagram
@@ -15,33 +15,33 @@ sequenceDiagram
     participant ST as sessionManager (Jotai + SecureStore)
 
     UI->>HK: submit(credenciais)
-    HK->>SV: login(credenciais)
+    HK->>SV: login(credentials)
     SV->>API: POST /api/v1/auth/login
     API->>BK: request
     BK-->>API: web {accessToken,user} | native {accessToken,refreshToken,user}
     API-->>SV: AuthTokens
     SV-->>HK: AuthTokens
     HK->>ST: setTokens(tokens)
-    Note over ST: access → Jotai (memória)<br/>refresh → SecureStore (native) | cookie httpOnly (web)
+    Note over ST: access → Jotai (memory)<br/>refresh → SecureStore (native) | cookie httpOnly (web)
     HK->>UI: successo
     Note over UI: navigation.replace('/') → grupo (app)
 ```
 
-## 2. Atualização de sessão no boot (hydration)
+## 2. Session refresh on boot (hydration)
 
 ```mermaid
 flowchart TD
-    A[AppProviders monta] --> B[SessionHydrator.hydrate]
+    A[AppProviders mounts] --> B[SessionHydrator.hydrate]
     B --> D{Platform.OS === web?}
-    D -- Sim --> CW[refresh via cookie httpOnly<br/>POST /api/v1/auth/refresh sem body]
-    D -- Não --> C{Refresh token em SecureStore?}
-    C -- Sim --> N[refresh via body { refreshToken }]
-    C -- Não --> G
+    D -- Yes --> CW[refresh via httpOnly cookie<br/>POST /api/v1/auth/refresh without body]
+    D -- No --> C{Refresh token in SecureStore?}
+    C -- Yes --> N[refresh via body { refreshToken }]
+    C -- No --> G
     CW --> E{Sucesso?}
     N --> E
-    E -- Sim --> F[Armazena access em memória]
-    E -- Não --> G[clear sessão]
-    G --> H[Redireciona para /login]
+    E -- Yes --> F[Store access token in memory]
+    E -- No --> G[clear session]
+    G --> H[Redirect to /login]
     F --> I[App autenticado]
     B --> J[mark hydrated = true]
 ```
@@ -60,38 +60,38 @@ sequenceDiagram
     API->>BK: GET/POST (Bearer access)
     BK-->>API: 401
     API->>SM: refreshAccessToken()
-    Note over SM: refreshPromise único (single-flight)
+    Note over SM: single refreshPromise (single-flight)
     SM->>SV: POST /api/v1/auth/refresh (skipAuthHeader)
-    Note over SM: native → body { refreshToken } (SecureStore)<br/>web → sem body (cookie httpOnly)
+    Note over SM: native → body { refreshToken } (SecureStore)<br/>web → no body (httpOnly cookie)
     SV->>BK: refresh
     BK-->>SV: novos tokens
-    SV-->>SM: tokens (rotação)
-    SM->>API: novo access token
-    API->>BK: **replay da requisição original** (uma vez)
+    SV-->>SM: tokens (rotation)
+    SM->>API: new access token
+    API->>BK: **replay the original request** (once)
     BK-->>API: 2xx
     API-->>C: dados
-    Note over SM: falha definitiva → clear() sessão
+    Note over SM: definitive failure → clear() session
 ```
 
-## 4. Build, release e OTA por ambiente
+## 4. Build, release, and OTA by environment
 
 ```mermaid
 flowchart LR
-    subgraph ENV["Ambiente"]
+    subgraph ENV["Environment"]
         direction LR
         D[development<br/>EAS profile development<br/>sem channel / sem OTA]
         P[preview<br/>channel preview<br/>distribution internal]
         PR[production<br/>channel production<br/>store]
     end
 
-    D -->|build local / eas build| DP["Dev build / simulação"]
+    D -->|build local / eas build| DP["Dev build / simulator"]
     P -->|eas build --profile preview| PB["Preview build"]
     PB -->|eas update --channel preview| PU["OTA preview"]
     PR -->|eas build --profile production --auto-submit| PRB["Production build"]
     PRB -->|eas update --channel production| PRU["OTA production"]
 
-    nativeChange["Mudança nativa (muda fingerprint)"] -->|exige| RN["novo build"]
-    jsChange["Mudança JS/assets"] -->|mesmo fingerprint| OT["OTA"]
+    nativeChange["Native change (changes fingerprint)"] -->|requires| RN["new build"]
+    jsChange["JS/assets change"] -->|same fingerprint| OT["OTA"]
 ```
 
 ## 5. Logout
@@ -110,15 +110,15 @@ sequenceDiagram
     SV->>API: POST /api/v1/auth/logout (skipAuthRetry)
     API->>BK: revoga no backend
     BK-->>API: 204
-    HK->>ST: clear() (limpa memória + SecureStore)
-    Note over C: navigation.replace('/login') → grupo (auth)
+    HK->>ST: clear() (clear memory + SecureStore)
+    Note over C: navigation.replace('/login') → (auth) group
 ```
 
-## Convenções de erro e loading
+## Error and loading conventions
 
-- Visual de carregamento/vazio/erro usa os componentes do Design System:
+- Loading/empty/error UI uses the Design System components:
   `LoadingState`, `EmptyState`, `ErrorState` (`@/shared/design-system`).
-- Erros de API normalizados como `ApiError(message, status, { code, payload })`
-  (`@/shared/api/errors.ts`); mensagem/código extraídos do corpo JSON quando presente.
-- Respostas `204` retornam `undefined as T`.
-- Erros de query capturados e reportados ao Sentry com `queryKey` **sanitizado**.
+- API errors are normalized as `ApiError(message, status, { code, payload })`
+  (`@/shared/api/errors.ts`); message/code extracted from the JSON body when present.
+- `204` responses return `undefined as T`.
+- Query errors are captured and reported to Sentry with a **sanitized** `queryKey`.
