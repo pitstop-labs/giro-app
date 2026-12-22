@@ -2,14 +2,14 @@ import Fastify from "fastify";
 import rateLimit from "@fastify/rate-limit";
 import { serializerCompiler, validatorCompiler } from "@fastify/type-provider-zod";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { initVerificationRoutes } from "./verification.route.js";
+import { initVerificationRoutes } from "./verification.route";
 
 const mocks = vi.hoisted(() => ({ create: vi.fn(), confirm: vi.fn(), send: vi.fn() }));
-vi.mock("../challenge/index.js", () => ({
+vi.mock("../challenge/index", () => ({
   createChallenge: mocks.create,
   confirmChallenge: mocks.confirm,
 }));
-vi.mock("../../../shared/email/email-handler.js", () => ({ sendMail: mocks.send }));
+vi.mock("../../../shared/email/email-handler", () => ({ sendMail: mocks.send }));
 
 async function appForTest() {
   const app = Fastify();

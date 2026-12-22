@@ -1,6 +1,6 @@
 import cors from "@fastify/cors";
 import type { FastifyInstance } from "fastify";
-import { getEnv } from "../config/env.js";
+import { getEnv } from "../config/env";
 
 export async function initCors(app: FastifyInstance) {
   const env = getEnv();

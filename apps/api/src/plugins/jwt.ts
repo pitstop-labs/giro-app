@@ -1,6 +1,6 @@
 import fastifyJwt from "@fastify/jwt";
 import type { FastifyInstance } from "fastify";
-import { getEnv } from "../config/env.js";
+import { getEnv } from "../config/env";
 
 export async function initJwt(app: FastifyInstance) {
   const env = getEnv();

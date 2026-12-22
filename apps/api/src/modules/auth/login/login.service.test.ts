@@ -1,11 +1,11 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { findUserByEmail } from "../../users";
-import { login } from "./login.service.js";
+import { login } from "./login.service";
 import { UnauthorizedError } from "../../../shared";
 
 const { verify } = vi.hoisted(() => ({ verify: vi.fn().mockResolvedValue(true) }));
 vi.mock("argon2", () => ({ verify }));
-vi.mock("../../users/users.repository.js", () => ({ findUserByEmail: vi.fn() }));
+vi.mock("../../users/users.repository", () => ({ findUserByEmail: vi.fn() }));
 
 const DUMMY_HASH = "$argon2id$v=19$m=65536,t=3,p=4$QIbu2OrWmFRJc62q/fobrw$IFFf6AfIU8SZ+cipNyht2R4St3QFDsamwlQpDkO3y/c";
 afterEach(() => vi.restoreAllMocks());

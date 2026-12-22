@@ -1,6 +1,6 @@
 import type { FastifyRequest, FastifyReply } from "fastify";
-import { HTTP_CODE } from "../../shared/http/codes.js";
-import { register, changePassword } from "./users.service.js";
+import { HTTP_CODE } from "../../shared/http/codes";
+import { register, changePassword } from "./users.service";
 
 export async function registerHandler(request: FastifyRequest, reply: FastifyReply) {
   const user = await register(request.server.prisma, request.body as never);

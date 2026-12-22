@@ -8,19 +8,19 @@ import {
   meResponseSchema,
   refreshInputSchema,
   refreshTokenResponseSchema,
-} from "./auth.schema.js";
+} from "./auth.schema";
 import {
   loginHandler,
   googleLoginHandler,
   meHandler,
   refreshTokenHandler,
   logoutHandler,
-} from "./auth.controller.js";
-import { authGuard } from "./auth.guard.js";
-import type { LoginInput } from "./auth.schema.js";
-import { getEnv } from "../../config/env.js";
-import { initVerificationRoutes } from "./verification/index.js";
-import { initPasswordResetRoutes } from "./password-reset/index.js";
+} from "./auth.controller";
+import { authGuard } from "./auth.guard";
+import type { LoginInput } from "./auth.schema";
+import { getEnv } from "../../config/env";
+import { initVerificationRoutes } from "./verification/index";
+import { initPasswordResetRoutes } from "./password-reset/index";
 
 export async function initAuthRoutes(app: FastifyInstance) {
   await initVerificationRoutes(app);

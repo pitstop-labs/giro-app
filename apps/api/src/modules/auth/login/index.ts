@@ -1,1 +1,1 @@
-export { login } from "./login.service.js";
+export { login } from "./login.service";

@@ -1,5 +1,5 @@
 import type { FastifyReply, FastifyRequest } from "fastify";
-import { requestPasswordReset, confirmPasswordReset } from "./password-reset.service.js";
+import { requestPasswordReset, confirmPasswordReset } from "./password-reset.service";
 
 export async function requestPasswordResetHandler(request: FastifyRequest) {
   await requestPasswordReset(request.server, (request.body as { email: string }).email, request.log);

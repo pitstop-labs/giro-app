@@ -1,5 +1,5 @@
 import { describe, it, expect, afterAll } from "vitest";
-import { buildApp } from "./build-app.js";
+import { buildApp } from "./build-app";
 import type { FastifyInstance } from "fastify";
 
 describe("smoke", () => {

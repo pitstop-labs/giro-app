@@ -1,7 +1,7 @@
 import rateLimit from "@fastify/rate-limit";
 import type { FastifyInstance } from "fastify";
 import type { Redis } from "ioredis";
-import { getEnv } from "../config/env.js";
+import { getEnv } from "../config/env";
 
 declare module "fastify" {
   interface FastifyRequest {

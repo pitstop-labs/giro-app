@@ -7,5 +7,5 @@ export {
   ConflictError,
   TooManyRequestsError,
   isAppError,
-} from "./app-error.js";
-export { ErrorHandler } from "./error-handler.js";
+} from "./app-error";
+export { ErrorHandler } from "./error-handler";

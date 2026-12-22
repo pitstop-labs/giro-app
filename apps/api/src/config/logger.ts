@@ -1,5 +1,5 @@
 import type { FastifyServerOptions } from "fastify";
-import { getEnv } from "./env.js";
+import { getEnv } from "./env";
 
 const REDACT_PATHS = [
   "authorization",

@@ -1,12 +1,12 @@
 import type { FastifyReply, FastifyRequest } from "fastify";
-import type { GoogleLoginInput, LoginInput } from "./auth.schema.js";
-import { login } from "./login/index.js";
-import { loginWithGoogle } from "./google/index.js";
-import { me } from "./profile/index.js";
-import { refreshAccessToken, revokeTokens } from "./session/index.js";
-import { getEnv } from "../../config/env.js";
-import { UnauthorizedError } from "../../shared/errors/app-error.js";
-import { HTTP_CODE } from "../../shared/http/codes.js";
+import type { GoogleLoginInput, LoginInput } from "./auth.schema";
+import { login } from "./login/index";
+import { loginWithGoogle } from "./google/index";
+import { me } from "./profile/index";
+import { refreshAccessToken, revokeTokens } from "./session/index";
+import { getEnv } from "../../config/env";
+import { UnauthorizedError } from "../../shared/errors/app-error";
+import { HTTP_CODE } from "../../shared/http/codes";
 
 const COOKIE_OPTIONS = {
   httpOnly: true,

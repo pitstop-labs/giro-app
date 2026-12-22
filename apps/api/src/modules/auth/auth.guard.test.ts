@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { authGuard } from "./auth.guard.js";
+import { authGuard } from "./auth.guard";
 
 describe("authGuard", () => {
   it("rejects a session that belongs to a different user", async () => {

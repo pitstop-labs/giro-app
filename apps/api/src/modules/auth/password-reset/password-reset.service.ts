@@ -1,5 +1,5 @@
-import { findUserByEmail } from "../../users/users.repository.js";
-import { updateResetPassword } from "./password-reset.repository.js";
+import { findUserByEmail } from "../../users/users.repository";
+import { updateResetPassword } from "./password-reset.repository";
 import * as argon2 from "argon2";
 import type { FastifyInstance, FastifyBaseLogger } from "fastify";
 import {
@@ -7,13 +7,15 @@ import {
   confirmChallenge,
   invalidateChallenge,
   isResetEligible,
-} from "../challenge/index.js";
-import { BadRequestError } from "../../../shared/errors/app-error.js";
+} from "../challenge/index";
+import { BadRequestError } from "../../../shared/errors/app-error";
 import { readFile } from "node:fs/promises";
-import { sendMail } from "../../../shared/email/email-handler.js";
+import { sendMail } from "../../../shared/email/email-handler";
 
 const template = await readFile(
-  new URL("../../../public/email-templates/send-code.html", import.meta.url),
+  new URL(import.meta.url.endsWith("/app/server.js")
+    ? "../public/email-templates/send-code.html"
+    : "../../../public/email-templates/send-code.html", import.meta.url),
   "utf8",
 );
 

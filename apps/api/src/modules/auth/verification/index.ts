@@ -1,1 +1,1 @@
-export { initVerificationRoutes } from "./verification.route.js";
+export { initVerificationRoutes } from "./verification.route";

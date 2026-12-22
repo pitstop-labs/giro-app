@@ -1,1 +1,1 @@
-export { loginWithGoogle } from "./google.service.js";
+export { loginWithGoogle } from "./google.service";

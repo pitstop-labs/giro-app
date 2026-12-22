@@ -1,16 +1,18 @@
-import { findVerificationUser, markEmailVerified } from "./verification.repository.js";
+import { findVerificationUser, markEmailVerified } from "./verification.repository";
 import type { FastifyInstance, FastifyBaseLogger } from "fastify";
-import { createChallenge, confirmChallenge } from "../challenge/index.js";
+import { createChallenge, confirmChallenge } from "../challenge/index";
 import {
   BadRequestError,
   TooManyRequestsError,
   UnauthorizedError,
-} from "../../../shared/errors/app-error.js";
+} from "../../../shared/errors/app-error";
 import { readFile } from "node:fs/promises";
-import { sendMail } from "../../../shared/email/email-handler.js";
+import { sendMail } from "../../../shared/email/email-handler";
 
 const template = await readFile(
-  new URL("../../../public/email-templates/send-code.html", import.meta.url),
+  new URL(import.meta.url.endsWith("/app/server.js")
+    ? "../public/email-templates/send-code.html"
+    : "../../../public/email-templates/send-code.html", import.meta.url),
   "utf8",
 );
 

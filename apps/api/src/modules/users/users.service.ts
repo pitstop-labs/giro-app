@@ -1,13 +1,13 @@
 import * as argon2 from "argon2";
 import type { PrismaClient } from "@prisma/client";
-import { BadRequestError, ConflictError, UnauthorizedError } from "../../shared/errors/app-error.js";
-import type { RegisterInput, UserResponse, ChangePasswordInput } from "./users.schema.js";
+import { BadRequestError, ConflictError, UnauthorizedError } from "../../shared/errors/app-error";
+import type { RegisterInput, UserResponse, ChangePasswordInput } from "./users.schema";
 import {
   createUser,
   findUserByEmail,
   findUserWithPassword,
   updateUserPassword,
-} from "./users.repository.js";
+} from "./users.repository";
 
 export async function register(prisma: PrismaClient, input: RegisterInput): Promise<UserResponse> {
   const email = input.email.toLowerCase().trim();

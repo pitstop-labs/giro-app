@@ -1,10 +1,10 @@
-import { lockLoginUser } from "./login.repository.js";
+import { lockLoginUser } from "./login.repository";
 import * as argon2 from "argon2";
 import type { PrismaClient } from "@prisma/client";
-import { UnauthorizedError } from "../../../shared/errors/app-error.js";
-import { findUserByEmail } from "../../users/users.repository.js";
-import { createLoginSession } from "../session/session.service.js";
-import type { LoginInput, LoginResponse } from "../auth.schema.js";
+import { UnauthorizedError } from "../../../shared/errors/app-error";
+import { findUserByEmail } from "../../users/users.repository";
+import { createLoginSession } from "../session/session.service";
+import type { LoginInput, LoginResponse } from "../auth.schema";
 
 const DUMMY_PASSWORD_HASH =
   "$argon2id$v=19$m=65536,t=3,p=4$QIbu2OrWmFRJc62q/fobrw$IFFf6AfIU8SZ+cipNyht2R4St3QFDsamwlQpDkO3y/c";

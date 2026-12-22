@@ -1,4 +1,4 @@
-export { initAuthRoutes } from "./auth.route.js";
+export { initAuthRoutes } from "./auth.route";
 export {
   loginInputSchema,
   loginResponseSchema,
@@ -9,10 +9,10 @@ export {
   type LoginResponse,
   type RefreshTokenResponse,
   type TokenPayload,
-} from "./auth.schema.js";
-export { login } from "./login/index.js";
-export { loginWithGoogle } from "./google/index.js";
-export { me } from "./profile/index.js";
-export { refreshAccessToken, revokeTokens } from "./session/index.js";
-export { loginHandler, meHandler, refreshTokenHandler, logoutHandler } from "./auth.controller.js";
-export { authGuard } from "./auth.guard.js";
+} from "./auth.schema";
+export { login } from "./login/index";
+export { loginWithGoogle } from "./google/index";
+export { me } from "./profile/index";
+export { refreshAccessToken, revokeTokens } from "./session/index";
+export { loginHandler, meHandler, refreshTokenHandler, logoutHandler } from "./auth.controller";
+export { authGuard } from "./auth.guard";

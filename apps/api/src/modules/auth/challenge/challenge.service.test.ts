@@ -5,7 +5,7 @@ import {
   confirmChallenge,
   invalidateChallenge,
   isResetEligible,
-} from "./challenge.service.js";
+} from "./challenge.service";
 
 let redis: Redis;
 beforeAll(async () => {

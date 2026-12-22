@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from "vitest";
-import { envSchema, loadEnv, getEnv } from "./env.js";
+import { envSchema, loadEnv, getEnv } from "./env";
 
 describe("env", () => {
   beforeEach(() => {
